@@ -62,7 +62,8 @@ if (str_starts_with($chemin, BASE_URL)) {
     $chemin = substr($chemin, strlen(BASE_URL));
 }
 $chemin = trim($chemin, '/');
-$methode = $_SERVER['REQUEST_METHOD'];
+// Les robots envoient parfois HEAD : comme GET, mais sans vouloir le contenu de la page.
+$methode = $_SERVER['REQUEST_METHOD'] === 'HEAD' ? 'GET' : $_SERVER['REQUEST_METHOD'];
 
 switch ($methode . ' ' . $chemin) {
     case 'GET ':
