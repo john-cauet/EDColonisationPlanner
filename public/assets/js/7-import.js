@@ -1,0 +1,176 @@
+// 7. IMPORT : lit un système venu de Spansh, de Raven Colonial ou d'un export.
+const dump = id => 'https://spansh.co.uk/api/dump/' + id;
+let direct = true;
+const open = (s, msg) => {
+  if (S) save();
+  const deja = LIB[s.name] || {};
+  S = clean({ noPirate: S && S.noPirate, ...s, at: Date.now(), v: deja.v, envoye: deja.envoye });
+  hist = [];
+  result = null;
+  $('res').innerHTML = '';
+  save();
+  draw();
+  $('ioMsg').textContent = msg();
+  $('hits').innerHTML = '';
+};
+function hits(l) {
+  $('hits').innerHTML = l.length
+    ? /* HTML */ `
+        <h3>Quel système ?</h3>
+        ${l
+          .slice(0, 12)
+          .map(
+            x => /* HTML */ `
+              <p class="marge-8">
+                ${direct ? `<button data-id="${x.id64}">${esc(x.name)}</button>` : `<a class="btn" target="_blank" rel="noopener" href="${dump(x.id64)}">${esc(x.name)}</a>`}
+              </p>
+            `,
+          )
+          .join(
+            '',
+          )}${direct ? '' : '<p>Ouvre le bon système, copie toute la page, puis colle-la ci-dessous.</p>'}
+      `
+    : '<p>Aucun système trouvé avec ce nom.</p>';
+}
+// Reprend le plan existant sur les nouvelles données, si tous ses corps existent encore
+function keepPlan(old, neu) {
+  const at = old.bodies.map(b => neu.bodies.findIndex(x => x.n === b.n));
+  if (old.items.some(x => at[x.b] < 0)) return false;
+  old.bodies.forEach((b, i) => {
+    if (at[i] >= 0) {
+      neu.bodies[at[i]].o = b.o;
+      neu.bodies[at[i]].g = b.g;
+    }
+  });
+  neu.items = old.items.map(x => ({ ...x, b: at[x.b] }));
+  neu.prio = old.prio;
+  neu.eco = old.eco;
+  neu.label = old.label;
+  neu.high = old.high;
+  neu.nomil = old.nomil;
+  neu.solo = old.solo;
+  neu.quota = old.quota;
+  neu.noPirate = old.noPirate;
+  return true;
+}
+let F = [];
+function showFound(l) {
+  F = l;
+  $('found').innerHTML = l.length
+    ? /* HTML */ `
+        <h3>Structures connues de Spansh</h3>
+        <p class="marge-8">
+          Spansh ne donne pas le type exact. Vérifie chaque ligne, et coche le port principal.
+        </p>
+        ${l
+          .map(
+            (s, i) => /* HTML */ `
+              <div class="fd">
+                <span>
+                  <strong>${esc(s.nm)}</strong>
+                  <span class="eco">${esc(bname(s.b))}, ${esc(s.info)}</span>
+                </span>
+                <select id="fs${i}" aria-label="Type de ${esc(s.nm)}">
+                  <option value="">Ignorer</option>
+                  ${optT(s.t, t => fits(t, S.bodies[s.b]))}
+                </select>
+                <label class="chk">
+                  <input type="radio" name="prim" id="fp${i}" value="${i}" />
+                  <span class="petit">Principal</span>
+                </label>
+              </div>
+            `,
+          )
+          .join('')}
+        <button class="go haut-12" id="fAdd">Ajouter comme construites</button>
+      `
+    : '';
+  if (l.length)
+    $('fAdd').onclick = () => {
+      const p = document.querySelector('[name=prim]:checked'),
+        pi = p ? +p.value : -1,
+        mk = i => ({ id: newId(), t: $('fs' + i).value, b: F[i].b, st: 'done', nm: F[i].nm }),
+        all = F.map((_, i) => i).filter(i => $('fs' + i).value);
+      if (pi < 0 || !all.includes(pi) || !(BY[$('fs' + pi).value].orb && isDock(BY[$('fs' + pi).value]))) {
+        $('ioMsg').textContent =
+          'Coche le port principal et donne-lui un type d’avant-poste ou de station en orbite.';
+        return;
+      }
+      edit(() => (S.items = [mk(pi), ...all.filter(i => i !== pi).map(mk)]));
+      $('found').innerHTML = '';
+      $('ioMsg').textContent = `${all.length} structures ajoutées.`;
+      show('vue');
+    };
+}
+function load(txt) {
+  try {
+    txt = txt.trim();
+    const id = txt.match(/^(\d{5,})$|spansh\.co\.uk\/(?:system|api\/dump)\/(\d+)$/);
+    if (id) {
+      const n = id[1] || id[2];
+      if (direct) getDump(n);
+      else hits([{ id64: n, name: 'Système ' + n }]);
+      $('ioMsg').textContent = '';
+      return;
+    }
+    const a = txt.indexOf('{'),
+      z = txt.lastIndexOf('}');
+    if (a < 0 || z < a) throw new SyntaxError();
+    const j = JSON.parse(txt.slice(a, z + 1).replace(/"id64":\s*(\d{16,})/g, '"id64":"$1"'));
+    if (Array.isArray(j.min_max)) {
+      hits(j.min_max.filter(x => /^\d+$/.test(x.id64)));
+      $('ioMsg').textContent = '';
+    } else if (j.app === 'colonisation') {
+      recevoir(j);
+      showFound([]);
+      show('liste');
+    } else if (Array.isArray(j.sites)) {
+      const r = importRavenFull(j);
+      if (LIB[r.state.name]) r.state.label = LIB[r.state.name].label;
+      open(
+        r.state,
+        () =>
+          `${S.name} : ${S.bodies.length} corps et ${S.items.length} structures importés.` +
+          (r.skipped.length ? ' Ignorées : ' + r.skipped.join(', ') : ''),
+      );
+      showFound([]);
+    } else {
+      const r = importSpansh(j),
+        old =
+          LIB[r.state.name] ||
+          Object.values(LIB).find(x => x.id64 && String(x.id64) === String(r.state.id64)),
+        had = old && keepPlan(old, r.state);
+      if (had && old.name !== r.state.name) {
+        r.state.label = old.label || old.name;
+        if (S === old || S.name === old.name) S = null;
+        oublier(old.name);
+      }
+      open(
+        r.state,
+        () =>
+          `${S.name} chargé : ${S.bodies.length} corps.` +
+          (had ? ' Ton plan et tes emplacements ont été gardés.' : '') +
+          (r.reserveKnown ? '' : ' Réserves inconnues, considérées comme vierges.') +
+          (r.unk.length
+            ? ` Signaux biologiques et géologiques non relevés sur ${r.unk.length > 8 ? r.unk.length + ' corps' : ': ' + r.unk.join(', ')}.`
+            : '') +
+          ' Vérifie les emplacements orbitaux dans l’onglet Planètes.',
+      );
+      showFound(had ? [] : r.found);
+    }
+    $('paste').value = '';
+  } catch (e) {
+    $('ioMsg').textContent =
+      e instanceof SyntaxError
+        ? 'Texte incomplet ou illisible. Recopie toute la page, ou enregistre-la (Ctrl+S) et choisis le fichier.'
+        : e.message;
+  }
+}
+$('paste').oninput = e => {
+  if (e.target.value.trim().length > 4) load(e.target.value);
+};
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  if (f) load(await f.text());
+  e.target.value = '';
+};

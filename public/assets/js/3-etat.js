@@ -1,0 +1,209 @@
+// 3. ÉTAT : le système ouvert (S), les systèmes enregistrés (LIB), la sauvegarde et les petites fonctions partagées.
+//
+// Les variables que tous les autres fichiers utilisent :
+//   S    = le système ouvert (nom, planètes « bodies », structures « items »).
+//   LIB  = tous les systèmes enregistrés, rangés par nom : LIB['Sol'].
+//   hist = les versions précédentes, pour le bouton Annuler.
+//   $(x) = raccourci pour document.getElementById(x).
+const $ = i => document.getElementById(i),
+  esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
+  nf = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d || 0).toLocaleString('fr-FR').replace('-', '−'),
+  sg = x => (x > 0 ? '+' : '') + nf(x);
+const GOALS = ['industrial', 'hightech', 'refinery', 'extraction', 'agriculture', 'tourism', 'military'];
+let S,
+  hist = [],
+  tab = 'vue',
+  result = null;
+// Un visiteur sans compte et chaque compte ont leur propre rangement dans le navigateur.
+const PAGE = document.documentElement.dataset,
+  RACINE = PAGE.base,
+  COMPTE = PAGE.compte,
+  KEY0 = 'colonisation-v1',
+  KEY = COMPTE ? KEY0 + ':' + COMPTE : KEY0,
+  ok = s =>
+    s &&
+    Array.isArray(s.items) &&
+    s.items.length &&
+    Array.isArray(s.bodies) &&
+    s.bodies.length &&
+    s.items.every(x => BY[x.t] && s.bodies[x.b]);
+const clean = s => ({
+  name: String(s.name || 'Système'),
+  label: String(s.label || '')
+    .trim()
+    .slice(0, 80),
+  at: Number.isFinite(s.at) ? s.at : 0,
+  v: Number.isInteger(s.v) ? s.v : 0,
+  envoye: Number.isFinite(s.envoye) ? s.envoye : 0,
+  quota: s.quota !== false,
+  adj: true,
+  noPirate: !!s.noPirate,
+  high: !!s.high,
+  nomil: !!s.nomil,
+  solo: !!s.solo,
+  prio: (l => (l.length ? [...l, '', ''].slice(0, 3) : ['bonus', 'score', 'pop']))(
+    [...new Set(Array.isArray(s.prio) ? s.prio : [])].filter(k => PRIO[k]),
+  ),
+  eco:
+    Array.isArray(s.eco) && GOALS.includes(s.eco[0])
+      ? [s.eco[0], GOALS.includes(s.eco[1]) && s.eco[1] !== s.eco[0] ? s.eco[1] : '']
+      : ['', ''],
+  id64: /^\d+$/.test(s.id64) ? s.id64 : undefined,
+  reserve: ['major', 'common', 'low', 'depleted'].includes(s.reserve) ? s.reserve : 'pristine',
+  bodies: s.bodies.map(b => ({
+    n: String(b.n),
+    k: BODY[b.k] ? b.k : 'un',
+    o: Math.max(0, +b.o || 0),
+    g: Math.max(0, +b.g || 0),
+    ls: +b.ls || 0,
+    ...(Number.isInteger(b.star) && s.bodies[b.star] ? { star: b.star } : {}),
+    ...Object.fromEntries(
+      Object.keys(FEAT)
+        .filter(f => b[f])
+        .map(f => [f, true]),
+    ),
+  })),
+  items: tidy(
+    s.items.map(x => ({
+      id: newId(),
+      t: x.t,
+      b: +x.b,
+      st: ['done', 'wip'].includes(x.st) ? x.st : 'plan',
+      nm: String(x.nm || ''),
+      ...(Number.isFinite(x.cost) ? { cost: x.cost } : {}),
+    })),
+  ),
+});
+let LIB = {};
+const save = () => {
+  LIB[S.name] = S;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ cur: S.name, lib: LIB }));
+  } catch {}
+  synchroPlusTard();
+};
+const pc = x => nf(x * 100, 0) + ' %',
+  ecoTxt = (m, n = 4) =>
+    topEco(m)
+      .filter(x => x[1] >= 0.1)
+      .slice(0, n)
+      .map(([k, v], i) => {
+        const t = `<i class="sw" style="background:${ECOL[k][0]}"></i>${ECO[k]} ${pc(v)}`;
+        return `<span class="el">${i ? t : `<b>${t}</b>`}</span>`;
+      })
+      .join('');
+const ecoBar = (m, big) => /* HTML */ `
+  <span class="ebar${big ? ' big' : ''}" aria-hidden="true">
+    ${topEco(m)
+      .map(([k, v]) => `<i style="flex:${v} 0 0;background:${ECOL[k][0]}"></i>`)
+      .join('')}
+  </span>
+`;
+const dualTxt = m => {
+  const d = dualEco(m);
+  return d
+    ? /* HTML */ `
+        <span class="dual">
+          Double économie : ${ECO[d.p[0]]} et
+          ${ECO[d.p[1]]}${d.third ? `. ${ECO[d.third]}, en 3e, peut réduire leur stock` : ''}
+        </span>
+      `
+    : '';
+};
+const sysTxt = q =>
+  q
+    ? q.list.map(([k]) => `<i class="sw" style="background:${ECOL[k][0]}"></i>${ECO[k]}`).join(' / ')
+    : 'aucune';
+const portHere = b => {
+  const { m } = bodyEconomies(b);
+  selfBuffs(S, b, m, false);
+  return m;
+};
+const drop = () => {
+  if (result) {
+    result = null;
+    $('res').innerHTML = '';
+    $('prog').textContent = 'Le plan ou les réglages ont changé : relance « Calculer ».';
+  }
+};
+const edit = f => {
+  drop();
+  hist.push(JSON.stringify(S));
+  if (hist.length > 60) hist.shift();
+  f();
+  S.items = tidy(S.items);
+  S.at = Date.now();
+  save();
+  draw();
+};
+const titre = s => s.label || s.name;
+const bname = i =>
+  S.bodies[i].k === 'ac'
+    ? S.bodies[i].n
+    : S.bodies[i].n === 'Étoile'
+      ? 'Étoile'
+      : /^\d/.test(S.bodies[i].n)
+        ? 'Corps ' + S.bodies[i].n
+        : S.bodies[i].n;
+const free = t => {
+  const u = usage(S.bodies, S.items),
+    k = t.orb ? 'o' : 'g';
+  return S.bodies.map((b, i) => (fits(t, b) ? b[k] - u[i][k] : 0));
+};
+const groups = [
+  ['Ports T2 et T3', t => t.port],
+  ['Avant-postes', t => t.cls === 'outpost'],
+  ['Installations', t => t.cls === 'installation'],
+  ['Colonies', t => t.cls === 'settlement'],
+  ['Centres', t => t.cls === 'hub'],
+];
+const optT = (sel, f = () => 1) =>
+  groups
+    .map(([g, q]) => {
+      const l = TYPES.filter(t => q(t) && f(t));
+      return l.length
+        ? /* HTML */ `
+            <optgroup label="${g}">
+              ${l.map(t => `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${t.fr}</option>`).join('')}
+            </optgroup>
+          `
+        : '';
+    })
+    .join('');
+const cube = (v, c) => (v ? `<span class="${c}">${sg(v)} ${c === 'y' ? 'T2' : 'T3'}</span>` : '');
+const okP = t => !(S.noPirate && isPirate(t));
+const nextCost = t => (t.port ? portCost(t.tier, simulate(S.items).end.ports + 1) : t.need);
+function add(id, b) {
+  const t = BY[id];
+  if (b == null) b = free(t).findIndex(x => x > 0);
+  if (b < 0) b = 0;
+  edit(() => S.items.push({ id: newId(), t: id, b, st: 'plan', nm: '' }));
+}
+function drawAdd() {
+  const t = BY[$('aT').value] || TYPES[0],
+    f = free(t),
+    old = $('aB').value;
+  $('aB').innerHTML = S.bodies
+    .map(
+      (b, i) => /* HTML */ `
+        <option value="${i}" ${f[i] > 0 ? '' : ' disabled'}>
+          ${esc(bname(i))} (${Math.max(0, f[i])} libre${f[i] > 1 ? 's' : ''})
+        </option>
+      `,
+    )
+    .join('');
+  const w = f[+old] > 0 && old !== '' ? +old : f.findIndex(x => x > 0);
+  $('aB').value = w < 0 ? '' : w;
+  $('aGo').disabled = w < 0;
+  const c = nextCost(t),
+    pre = t.pre ? ' Demande ' + PRE[t.pre].fr + '.' : '';
+  $('aI').textContent =
+    (w < 0 ? 'Plus aucun emplacement ' + (t.orb ? 'orbital' : 'au sol') + ' libre. ' : '') +
+    `${t.en} : ${c ? 'coûte ' + c + ' T' + t.tier : 'gratuit en points'}${t.give ? ', rapporte ' + t.give + ' T' + (t.tier === 1 ? 2 : 3) : ''}.${pre} ${STATS.filter(
+      ([k]) => t[k],
+    )
+      .map(([k, l]) => l + ' ' + sg(t[k]))
+      .join(
+        ', ',
+      )}.${t.ek !== 'none' && t.ek !== 'colony' && ECO[t.ek] ? ' Économie : ' + ECO[t.ek] + '.' : ''}${(UNLOCKS[t.id] || []).length ? ' Débloque ' + UNLOCKS[t.id].join(', ') + '.' : ''}`;
+}

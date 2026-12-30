@@ -1,0 +1,5 @@
+Options -Indexes
+RewriteEngine On
+# Un vrai fichier (css, js, police) est servi tel quel, tout le reste va au routeur.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]

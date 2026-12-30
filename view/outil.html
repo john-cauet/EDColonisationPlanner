@@ -1,0 +1,290 @@
+<header class="w">
+  <div class="row">
+    <h1>{{TITRE}}</h1>
+    <div class="row">
+      <select id="sys" aria-label="Systèmes enregistrés"></select>
+      <button class="go" id="goLoad">Charger un système</button>
+      <button id="undo">Annuler</button>
+    </div>
+  </div>
+  <input id="name" aria-label="Nom personnalisé du système" maxlength="80" />
+  <small id="vrai" class="nom-reel"></small>
+</header>
+<div class="pts">
+  <div>
+    <span class="t">Points T2</span>
+    <div>
+      <b id="n2"></b>
+      <br />
+      <span>maintenant</span>
+    </div>
+    <div>
+      <b id="e2"></b>
+      <br />
+      <span>fin du plan</span>
+    </div>
+  </div>
+  <div>
+    <span class="t">Points T3</span>
+    <div>
+      <b id="n3"></b>
+      <br />
+      <span>maintenant</span>
+    </div>
+    <div>
+      <b id="e3"></b>
+      <br />
+      <span>fin du plan</span>
+    </div>
+  </div>
+</div>
+<div id="verdict">
+  <div class="w">
+    <strong id="v1" role="status"></strong>
+    <span id="v2"></span>
+  </div>
+</div>
+<div id="sysE" hidden></div>
+<nav>
+  <div class="w" role="tablist" id="tabs">
+    <button role="tab" data-tab="vue">Système</button>
+    <button role="tab" data-tab="plan">Plan</button>
+    <button role="tab" data-tab="opti">Optimiser</button>
+    <button role="tab" data-tab="stations">Stations</button>
+    <button role="tab" data-tab="corps">Planètes</button>
+    <button role="tab" data-tab="liste">Mes systèmes</button>
+  </div>
+</nav>
+<main class="w">
+  <section id="vue">
+    <div class="row entre">
+      <h2>Vue du système</h2>
+      <label class="chk">
+        <input type="checkbox" id="vOnly" />
+        <span>Seulement les planètes avec des structures</span>
+      </label>
+    </div>
+    <div class="lg" id="vLeg"></div>
+    <div id="map"></div>
+  </section>
+  <section id="plan" hidden>
+    <div class="row add">
+      <label>
+        Ajouter une structure
+        <select id="aT"></select>
+      </label>
+      <label class="large-200">
+        Corps
+        <select id="aB"></select>
+      </label>
+      <button class="go" id="aGo">Ajouter</button>
+      <p id="aI" class="mut toute-ligne"></p>
+    </div>
+    <div class="grid">
+      <div>
+        <div class="row entre-bas">
+          <h2>Ordre de construction</h2>
+          <button id="auto">Trouver le meilleur ordre</button>
+        </div>
+        <div class="it hd">
+          <span></span>
+          <span>État</span>
+          <span>Structure</span>
+          <span>Corps</span>
+          <span>Points</span>
+          <span>Solde T2 / T3</span>
+          <span></span>
+        </div>
+        <div id="list"></div>
+      </div>
+      <aside>
+        <h2 class="bas-10">Système</h2>
+        <div class="st" id="stats"></div>
+      </aside>
+    </div>
+  </section>
+  <section id="opti" hidden>
+    <h2>Remplir le système automatiquement</h2>
+    <p>
+      Choisis ce qui compte le plus. L’outil garde ce qui est déjà construit et remplace tout ce qui est
+      prévu. Il évite de mettre deux grands ports sur la même planète, car un seul reçoit les liens forts.
+    </p>
+    <div class="prio" id="prio">
+      <label>
+        <span class="r">1re priorité</span>
+        <select id="p0"></select>
+        <small id="h0"></small>
+      </label>
+      <label>
+        <span class="r">2e priorité</span>
+        <select id="p1"></select>
+        <small id="h1"></small>
+      </label>
+      <label>
+        <span class="r">3e priorité</span>
+        <select id="p2"></select>
+        <small id="h2"></small>
+      </label>
+    </div>
+    <p class="mut">
+      La 2e priorité peut coûter au plus 3 % de la première, et la 3e au plus 3 % des deux autres. Au-delà
+      d’une certaine valeur, une statistique n’a plus d’effet connu en jeu.
+    </p>
+    <div id="two">
+      <label>
+        <span>Économie principale du système</span>
+        <select id="e0"></select>
+      </label>
+      <label>
+        <span>Économie secondaire</span>
+        <select id="e1"></select>
+      </label>
+    </div>
+    <label class="chk">
+      <input type="checkbox" id="high" />
+      <span>
+        Haute sécurité obligatoire
+        <small id="highI" class="bloc"></small>
+      </span>
+    </label>
+    <label class="chk">
+      <input type="checkbox" id="nomil" />
+      <span>
+        Sans structures militaires
+        <small class="bloc">
+          La sécurité vient des stations de communication, relais et installations gouvernementales. Elle
+          monte moins haut.
+        </small>
+      </span>
+    </label>
+    <label class="chk">
+      <input type="checkbox" id="solo" />
+      <span>
+        Un seul port par planète
+        <small class="bloc">
+          Sol et orbite confondus, petits avant-postes compris. Conseil du Mega Guide.
+        </small>
+      </span>
+    </label>
+    <label class="chk">
+      <input type="checkbox" id="quota" />
+      <span>
+        Respecter les valeurs utiles
+        <small class="bloc">
+          Dépasser une valeur utile fait perdre des points : le surplus va vers la population, le score et
+          l’économie des ports.
+        </small>
+      </span>
+    </label>
+    <label class="chk">
+      <input type="checkbox" id="pir" />
+      <span>Autoriser les structures pirates</span>
+    </label>
+    <div class="row">
+      <button class="go" id="run">Calculer</button>
+      <span id="prog" role="status"></span>
+    </div>
+    <div id="res"></div>
+  </section>
+  <section id="stations" hidden>
+    <h2>Économies des stations</h2>
+    <div class="row espace" id="ecoNow"></div>
+    <div id="ecoL"></div>
+    <p class="mut">
+      Avec deux économies, une station échange les marchandises des deux. Ses deux premières économies ne se
+      gênent plus depuis la mise à jour 4.2.0.1, mais une 3e ou une 4e forte peut réduire leur stock.
+      L’économie du système est une estimation, juste sur 3 systèmes réels sur 4.
+    </p>
+    <h2 class="haut-22">Services en fin de plan</h2>
+    <div class="scroll"><table class="sv" id="svT"></table></div>
+    <details id="svD">
+      <summary class="deplier">Débloquer un service manquant</summary>
+      <div id="svO" class="pile"></div>
+    </details>
+  </section>
+  <section id="corps" hidden>
+    <h2>Planètes et bonus</h2>
+    <p>
+      « Port colonie ici » donne l’économie de départ d’un Coriolis, d’un Orbis, d’un port planétaire ou d’un
+      avant-poste civil ou commercial construit sur ce corps. Les bonus s’ajoutent à chaque structure du même
+      corps qui fournit cette économie.
+    </p>
+    <div class="row">
+      <label>
+        Réserves du système
+        <select id="rsv">
+          <option value="pristine">Vierges</option>
+          <option value="major">Majeures</option>
+          <option value="common">Communes</option>
+          <option value="low">Faibles</option>
+          <option value="depleted">Épuisées</option>
+        </select>
+      </label>
+      <p id="sysB" class="large-300"></p>
+    </div>
+    <p class="mut">
+      Spansh ne connaît pas les emplacements. Au sol, ils sont calculés avec la formule de la communauté. En
+      orbite, l’outil met 1 par défaut : corrige avec la carte du système en jeu.
+    </p>
+    <div>
+      <div class="bo bh">
+        <span>Corps</span>
+        <span>Orbital</span>
+        <span>Au sol</span>
+        <span>Port colonie ici</span>
+        <span>Bonus des liens forts</span>
+      </div>
+      <div id="bodies"></div>
+    </div>
+    <div class="row"><button id="bAdd">Ajouter un corps</button></div>
+  </section>
+  <section id="liste" hidden>
+    <h2>Mes systèmes</h2>
+    <p id="lOu"></p>
+    <div id="lCompte"></div>
+    <div class="row">
+      <button class="go" id="lNew">Ajouter un système</button>
+      <button id="lAll">Tout exporter</button>
+      <button id="lImp">Importer un fichier</button>
+      <input type="file" id="lFile" accept=".json,.txt,application/json" multiple hidden />
+    </div>
+    <p id="lMsg" role="status"></p>
+    <div id="lAsk"></div>
+    <div id="lst"></div>
+  </section>
+  <section id="charger" hidden>
+    <h2>Charger un système</h2>
+    <p><button id="back">Retour au système</button></p>
+    <div class="step" id="direct">
+      <h3>Recherche directe</h3>
+      <p>Écris le nom et appuie sur Entrée. Avec le nom exact, le système se charge tout seul.</p>
+      <div class="row">
+        <label class="large-260">
+          Nom du système
+          <input id="dq" placeholder="Swoilz AW-C d52" />
+        </label>
+        <button class="go" id="dgo">Chercher</button>
+      </div>
+    </div>
+    <div id="hits"></div>
+    <details id="autre">
+      <summary id="autreT" class="deplier">Importer un plan ou un fichier</summary>
+      <label>
+        Coller ici
+        <textarea
+          id="paste"
+          placeholder="Résultat Spansh, export Raven Colonial, ou plan copié depuis cet outil"
+        ></textarea>
+      </label>
+      <div class="row">
+        <label>
+          Ou choisir un fichier
+          <input type="file" id="file" accept=".json,.txt,application/json" />
+        </label>
+      </div>
+    </details>
+    <div class="row"><button id="copy">Copier mon plan</button></div>
+    <p id="ioMsg" role="status"></p>
+    <div id="found"></div>
+  </section>
+</main>
