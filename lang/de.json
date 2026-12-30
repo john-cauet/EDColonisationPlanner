@@ -522,11 +522,12 @@
   "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "Es lädt die Planeten eines Systems von Spansh und importiert Pläne von Raven Colonial.",
   "Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.": "Die übrigen Punkte reichen für einen weiteren T2-Hafen, aber er würde einen für diesen Plan nützlicheren Bau verdrängen.",
   "Dépasser une valeur utile ne rapporte rien : le calcul préfère alors la population, le score et l’économie des ports.": "Einen nützlichen Wert zu überschreiten bringt nichts: Die Berechnung bevorzugt dann Bevölkerung, Punktzahl und Wirtschaft der Häfen.",
-  "Une ceinture accepte tout ce qui va en orbite, sauf les installations.": "Ein Gürtel nimmt alles auf, was in den Orbit gehört, außer Installationen.",
   "Ton compte {site} va être supprimé": "Dein Konto bei {site} wird bald gelöscht",
   "Tu n’as pas utilisé ton compte depuis presque deux ans. Sans connexion de ta part dans les 30 jours, il sera supprimé avec tes systèmes.": "Du hast dein Konto seit fast zwei Jahren nicht benutzt. Wenn du dich nicht innerhalb von 30 Tagen anmeldest, wird es mitsamt deinen Systemen gelöscht.",
   "Pour le garder, connecte-toi ici :": "Um es zu behalten, melde dich hier an:",
   "Si tu n’en as plus besoin, tu n’as rien à faire.": "Wenn du es nicht mehr brauchst, musst du nichts tun.",
   "Ce mot de passe est trop simple.": "Dieses Passwort ist zu einfach.",
-  "Mélange au moins 3 types parmi : minuscules, majuscules, chiffres, symboles. Ou écris une phrase d’au moins 16 caractères.": "Mische mindestens 3 davon: Kleinbuchstaben, Großbuchstaben, Ziffern, Sonderzeichen. Oder nimm einen Satz mit mindestens 16 Zeichen."
+  "Mélange au moins 3 types parmi : minuscules, majuscules, chiffres, symboles. Ou écris une phrase d’au moins 16 caractères.": "Mische mindestens 3 davon: Kleinbuchstaben, Großbuchstaben, Ziffern, Sonderzeichen. Oder nimm einen Satz mit mindestens 16 Zeichen.",
+  "Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.": "In einem Gürtel erlaubt das Spiel nur eine Asteroidenbasis.",
+  "Base d’astéroïde seulement": "Nur Asteroidenbasis"
 }

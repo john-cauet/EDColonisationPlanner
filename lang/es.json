@@ -522,11 +522,12 @@
   "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "Carga los planetas de un sistema desde Spansh e importa planes de Raven Colonial.",
   "Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.": "Quedan puntos suficientes para un puerto T2 más, pero ocuparía el lugar de una estructura más útil para este plan.",
   "Dépasser une valeur utile ne rapporte rien : le calcul préfère alors la population, le score et l’économie des ports.": "Superar un valor útil no aporta nada: el cálculo prefiere entonces la población, la puntuación y la economía de los puertos.",
-  "Une ceinture accepte tout ce qui va en orbite, sauf les installations.": "Un cinturón admite todo lo que va en órbita, salvo las instalaciones.",
   "Ton compte {site} va être supprimé": "Tu cuenta de {site} se va a eliminar",
   "Tu n’as pas utilisé ton compte depuis presque deux ans. Sans connexion de ta part dans les 30 jours, il sera supprimé avec tes systèmes.": "No has usado tu cuenta desde hace casi dos años. Si no inicias sesión en los próximos 30 días, se eliminará junto con tus sistemas.",
   "Pour le garder, connecte-toi ici :": "Para conservarla, inicia sesión aquí:",
   "Si tu n’en as plus besoin, tu n’as rien à faire.": "Si ya no la necesitas, no tienes que hacer nada.",
   "Ce mot de passe est trop simple.": "Esta contraseña es demasiado simple.",
-  "Mélange au moins 3 types parmi : minuscules, majuscules, chiffres, symboles. Ou écris une phrase d’au moins 16 caractères.": "Mezcla al menos 3 de estos tipos: minúsculas, mayúsculas, cifras, símbolos. O escribe una frase de al menos 16 caracteres."
+  "Mélange au moins 3 types parmi : minuscules, majuscules, chiffres, symboles. Ou écris une phrase d’au moins 16 caractères.": "Mezcla al menos 3 de estos tipos: minúsculas, mayúsculas, cifras, símbolos. O escribe una frase de al menos 16 caracteres.",
+  "Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.": "En un cinturón, el juego solo permite una base de asteroide.",
+  "Base d’astéroïde seulement": "Solo base de asteroide"
 }

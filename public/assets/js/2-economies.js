@@ -620,9 +620,8 @@ function importRavenFull(j) {
   };
 }
 // Une structure peut-elle aller sur ce corps ?
-// Une ceinture d'astéroïdes accepte tout ce qui est en orbite, sauf les installations.
-const fits = (t, b) =>
-  t.id === 'asteroid' ? !!(b.k === 'ac' || b.ring) : b.k !== 'ac' || (t.orb && t.cls !== 'installation');
+// Une ceinture d'astéroïdes n'accepte qu'une base d'astéroïde (vérifié en jeu le 30/12/2026).
+const fits = (t, b) => (t.id === 'asteroid' ? !!(b.k === 'ac' || b.ring) : b.k !== 'ac');
 
 // Note d'économie : ports spécialisés, ou proches des économies voulues [principale, secondaire]
 function ecoScore(S, items, want = [], E = economies(S, items)) {

@@ -129,7 +129,7 @@ function drawMap(E, u) {
     return o
       ? /* HTML */ `
           <div class="edit">
-            ${b.k === 'ac' ? `<p class="petit">${tr('Une ceinture accepte tout ce qui va en orbite, sauf les installations.')}</p>` : ''}
+            ${b.k === 'ac' ? `<p class="petit">${tr('Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.')}</p>` : ''}
             <div class="row">
               <label class="large-240">
                 ${SEL.k === 'o' ? tr('Ajouter en orbite') : tr('Ajouter au sol')}

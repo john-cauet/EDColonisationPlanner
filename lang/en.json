@@ -522,11 +522,12 @@
   "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "It loads a system’s planets from Spansh and imports Raven Colonial plans.",
   "Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.": "There are enough points left for one more T2 port, but it would take the place of a structure that is more useful to this plan.",
   "Dépasser une valeur utile ne rapporte rien : le calcul préfère alors la population, le score et l’économie des ports.": "Going over a useful value earns nothing: the calculation then favours population, score and port economies.",
-  "Une ceinture accepte tout ce qui va en orbite, sauf les installations.": "A belt accepts anything that goes in orbit, except installations.",
   "Ton compte {site} va être supprimé": "Your {site} account is about to be deleted",
   "Tu n’as pas utilisé ton compte depuis presque deux ans. Sans connexion de ta part dans les 30 jours, il sera supprimé avec tes systèmes.": "You haven’t used your account for almost two years. If you don’t log in within 30 days, it will be deleted along with your systems.",
   "Pour le garder, connecte-toi ici :": "To keep it, log in here:",
   "Si tu n’en as plus besoin, tu n’as rien à faire.": "If you no longer need it, there is nothing to do.",
   "Ce mot de passe est trop simple.": "This password is too simple.",
-  "Mélange au moins 3 types parmi : minuscules, majuscules, chiffres, symboles. Ou écris une phrase d’au moins 16 caractères.": "Mix at least 3 of these: lowercase, uppercase, digits, symbols. Or use a phrase of at least 16 characters."
+  "Mélange au moins 3 types parmi : minuscules, majuscules, chiffres, symboles. Ou écris une phrase d’au moins 16 caractères.": "Mix at least 3 of these: lowercase, uppercase, digits, symbols. Or use a phrase of at least 16 characters.",
+  "Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.": "On a belt, the game only allows an asteroid base.",
+  "Base d’astéroïde seulement": "Asteroid base only"
 }
