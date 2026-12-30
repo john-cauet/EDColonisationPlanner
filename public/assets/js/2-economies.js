@@ -620,7 +620,9 @@ function importRavenFull(j) {
   };
 }
 // Une structure peut-elle aller sur ce corps ?
-const fits = (t, b) => (t.id === 'asteroid' ? !!(b.k === 'ac' || b.ring) : b.k !== 'ac');
+// Une ceinture d'astéroïdes accepte tout ce qui est en orbite, sauf les installations.
+const fits = (t, b) =>
+  t.id === 'asteroid' ? !!(b.k === 'ac' || b.ring) : b.k !== 'ac' || (t.orb && t.cls !== 'installation');
 
 // Note d'économie : ports spécialisés, ou proches des économies voulues [principale, secondaire]
 function ecoScore(S, items, want = [], E = economies(S, items)) {
@@ -631,7 +633,8 @@ function ecoScore(S, items, want = [], E = economies(S, items)) {
     const t = BY[items[i].t];
     if (!r || !isDock(t)) return;
     // les deux premières économies sont protégées (mise à jour 4.2.0.1), les suivantes réduisent le stock
-    const w = r.main ? t.tier : 0.3,
+    // seuls les grands ports comptent vraiment : sinon des dizaines d'avant-postes vaudraient mieux qu'une station T3
+    const w = t.port ? t.tier : 0.1,
       e = topEco(r.eco),
       good = e1 ? [e1, e2 || (e.find(x => x[0] !== e1) || [])[0]] : e.slice(0, 2).map(x => x[0]),
       junk = e.reduce((a, x) => a + (good.includes(x[0]) ? 0 : x[1]), 0);
@@ -805,7 +808,7 @@ async function refine(S, items, o, tick) {
             cnt[was]++;
             items[i].t = was;
           };
-          if (!legal()) {
+          if (!fits(BY[to], S.bodies[a]) || !legal()) {
             undo();
             continue;
           }
@@ -861,6 +864,34 @@ const highSec = S => {
   const n = S.bodies.reduce((a, b) => a + (b.k === 'ac' ? 0 : b.o + b.g), 0);
   return n < 20 ? 10 : n <= 60 ? 15 : 20;
 };
+// Dépense les points qui restent : remplace une structure prévue par un grand port, tant que le plan s'améliore.
+// note(plan) donne la valeur d'un plan, valide(plan) dit s'il respecte les réglages.
+async function agrandir(S, items, movable, note, valide) {
+  const grands = TYPES.filter(t => t.port);
+  let best = items,
+    v = note(items);
+  for (let tour = 0; tour < 12; tour++) {
+    let mieux = null;
+    for (let i = 1; i < best.length; i++) {
+      const t = BY[best[i].t];
+      if (!movable(best[i]) || t.port) continue;
+      if (i % 8 === 0) await new Promise(r => setTimeout(r)); // laisse la page respirer
+      for (const p of grands) {
+        if (p.orb !== t.orb || !fits(p, S.bodies[best[i].b])) continue;
+        const essai = autoOrder(best.map((x, k) => (k === i ? { ...x, t: p.id } : x)));
+        if (simulate(essai).rows.some(r => r.err.length && r.it.st === 'plan') || !valide(essai)) continue;
+        const n = note(essai);
+        if (n > v + 1e-6) {
+          v = n;
+          mieux = essai;
+        }
+      }
+    }
+    if (!mieux) break;
+    best = mieux;
+  }
+  return best;
+}
 // Tout l'optimiseur. o.high : haute sécurité obligatoire, null si c'est impossible.
 // Sinon, sécurité non négative si c'est possible, ou sans cette limite.
 // 1) essais rapides depuis plusieurs nombres de ports et plusieurs économies, 2) recherche longue depuis le meilleur.
@@ -932,7 +963,12 @@ async function solve(S, base, o, tick = () => {}) {
       }
     }
     two.sort((p, q) => q.z - p.z);
-    return refine(S, two[0].l, { ...o, min, movable, warm: true }, p => tick(Math.round(75 + p * 0.25)));
+    const plusGrand = l =>
+      agrandir(S, l, movable, mark, q => min.sec === undefined || totals(q, o.adj).sec >= min.sec - 1e-6);
+    const affine = await refine(S, await plusGrand(two[0].l), { ...o, min, movable, warm: true }, p =>
+      tick(Math.round(75 + p * 0.24)),
+    );
+    return plusGrand(affine);
   }
   return null;
 }

@@ -63,7 +63,7 @@ cp env.example.php env.php      # puis remplis les accès à la base et APP_KEY
 php -S localhost:8000 -t public public/index.php
 ```
 
-Ouvre ensuite <http://localhost:8000>. Le [guide du développeur](docs/DEVELOPPEUR.md) explique XAMPP, la mise en ligne, l’organisation du code et les traductions.
+Ouvre ensuite <http://localhost:8000>. Le [guide du développeur](docs/DEVELOPERS.md), en anglais, explique les réglages, l’organisation du code, les traductions et la mise en ligne.
 
 ## Bugs et idées
 

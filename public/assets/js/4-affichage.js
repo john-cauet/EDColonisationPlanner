@@ -263,9 +263,7 @@ function draw() {
               }
             </span>
             <span class="e1" data-titre="${tr('Port colonie ici')}">
-              <span class="eco">
-                ${b.k === 'ac' ? tr('Base d’astéroïde seulement') : ecoTxt(portHere(b), 6) || tr('Inconnue')}
-              </span>
+              <span class="eco">${ecoTxt(portHere(b), 6) || tr('Inconnue')}</span>
             </span>
             <ul class="e2" data-titre="${tr('Bonus des liens forts')}">
               ${

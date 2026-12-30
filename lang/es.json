@@ -227,7 +227,6 @@
   "{n} pris": "{n} ocupados",
   "Emplacements au sol de {nom}": "Espacios en superficie de {nom}",
   "Port colonie ici": "Puerto colonial aquí",
-  "Base d’astéroïde seulement": "Solo base de asteroide",
   "Inconnue": "Desconocida",
   "Bonus des liens forts": "Bonificaciones de los enlaces fuertes",
   "Aucun": "Ninguna",
@@ -268,7 +267,6 @@
   "État": "Estado",
   "Retirer": "Quitar",
   "Fermer": "Cerrar",
-  "Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.": "En un cinturón, el juego solo permite una base de asteroide.",
   "Ajouter en orbite": "Añadir en órbita",
   "Ajouter au sol": "Añadir en superficie",
   "Orbite": "Órbita",
@@ -474,7 +472,6 @@
   "Un seul port par planète": "Un solo puerto por planeta",
   "Sol et orbite confondus, petits avant-postes compris. Conseil du Mega Guide.": "Superficie y órbita juntas, incluidos los puestos pequeños. Consejo de la Mega Guide.",
   "Respecter les valeurs utiles": "Respetar los valores útiles",
-  "Dépasser une valeur utile fait perdre des points : le surplus va vers la population, le score et l’économie des ports.": "Superar un valor útil resta puntos: el excedente va a la población, la puntuación y la economía de los puertos.",
   "Autoriser les structures pirates": "Permitir estructuras piratas",
   "Calculer": "Calcular",
   "Économies des stations": "Economías de las estaciones",
@@ -522,5 +519,8 @@
   "Il suit les points T2 et T3 à chaque étape et signale celles qui sont bloquées.": "Sigue los puntos T2 y T3 en cada paso y señala los que están bloqueados.",
   "Il estime l’économie de chaque station, avec les bonus des planètes, les liens forts et les liens faibles.": "Estima la economía de cada estación, con las bonificaciones de los planetas y los enlaces fuertes y débiles.",
   "Il montre les services qui manquent, comme le chantier naval ou l’équipement, et comment les débloquer.": "Muestra los servicios que faltan, como el astillero o el equipamiento, y cómo desbloquearlos.",
-  "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "Carga los planetas de un sistema desde Spansh e importa planes de Raven Colonial."
+  "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "Carga los planetas de un sistema desde Spansh e importa planes de Raven Colonial.",
+  "Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.": "Quedan puntos suficientes para un puerto T2 más, pero ocuparía el lugar de una estructura más útil para este plan.",
+  "Dépasser une valeur utile ne rapporte rien : le calcul préfère alors la population, le score et l’économie des ports.": "Superar un valor útil no aporta nada: el cálculo prefiere entonces la población, la puntuación y la economía de los puertos.",
+  "Une ceinture accepte tout ce qui va en orbite, sauf les installations.": "Un cinturón admite todo lo que va en órbita, salvo las instalaciones."
 }

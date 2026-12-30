@@ -227,7 +227,6 @@
   "{n} pris": "{n} used",
   "Emplacements au sol de {nom}": "Surface slots of {nom}",
   "Port colonie ici": "Colony port here",
-  "Base d’astéroïde seulement": "Asteroid base only",
   "Inconnue": "Unknown",
   "Bonus des liens forts": "Strong link bonuses",
   "Aucun": "None",
@@ -268,7 +267,6 @@
   "État": "Status",
   "Retirer": "Remove",
   "Fermer": "Close",
-  "Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.": "On a belt, the game only allows an asteroid base.",
   "Ajouter en orbite": "Add in orbit",
   "Ajouter au sol": "Add on the surface",
   "Orbite": "Orbit",
@@ -474,7 +472,6 @@
   "Un seul port par planète": "Only one port per planet",
   "Sol et orbite confondus, petits avant-postes compris. Conseil du Mega Guide.": "Surface and orbit combined, small outposts included. Advice from the Mega Guide.",
   "Respecter les valeurs utiles": "Stay within useful values",
-  "Dépasser une valeur utile fait perdre des points : le surplus va vers la population, le score et l’économie des ports.": "Going over a useful value costs points: the surplus goes to population, score and port economies.",
   "Autoriser les structures pirates": "Allow pirate structures",
   "Calculer": "Calculate",
   "Économies des stations": "Station economies",
@@ -522,5 +519,8 @@
   "Il suit les points T2 et T3 à chaque étape et signale celles qui sont bloquées.": "It tracks T2 and T3 points at every step and flags the ones that are blocked.",
   "Il estime l’économie de chaque station, avec les bonus des planètes, les liens forts et les liens faibles.": "It estimates each station’s economy, including planet bonuses, strong links and weak links.",
   "Il montre les services qui manquent, comme le chantier naval ou l’équipement, et comment les débloquer.": "It shows which services are missing, such as the shipyard or outfitting, and how to unlock them.",
-  "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "It loads a system’s planets from Spansh and imports Raven Colonial plans."
+  "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "It loads a system’s planets from Spansh and imports Raven Colonial plans.",
+  "Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.": "There are enough points left for one more T2 port, but it would take the place of a structure that is more useful to this plan.",
+  "Dépasser une valeur utile ne rapporte rien : le calcul préfère alors la population, le score et l’économie des ports.": "Going over a useful value earns nothing: the calculation then favours population, score and port economies.",
+  "Une ceinture accepte tout ce qui va en orbite, sauf les installations.": "A belt accepts anything that goes in orbit, except installations."
 }

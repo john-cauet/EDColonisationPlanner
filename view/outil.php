@@ -231,7 +231,7 @@
       <span>
         <?= e(tr('Respecter les valeurs utiles')) ?>
         <small class="bloc">
-          <?= e(tr('Dépasser une valeur utile fait perdre des points : le surplus va vers la population, le score et l’économie des ports.')) ?>
+          <?= e(tr('Dépasser une valeur utile ne rapporte rien : le calcul préfère alors la population, le score et l’économie des ports.')) ?>
         </small>
       </span>
     </label>

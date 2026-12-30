@@ -407,6 +407,11 @@ $('run').onclick = async () => {
             </tr>
           </table>
         </div>
+        ${
+          s.end.t2 >= portCost(2, s.end.ports + 1)
+            ? `<p class="mut haut-8">${tr('Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.')}</p>`
+            : ''
+        }
         <button class="go haut-14" id="apply">${tr('Remplacer mon plan')}</button>
         <h3 class="haut-16">${tr('Économies obtenues')}</h3>
         <p class="marge-6"><strong>${tr('Système (estimation) :')} ${sysTxt(systemEco(r, E))}</strong></p>

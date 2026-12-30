@@ -358,7 +358,8 @@ const PRIO = {
   sol: [tr('Niveau de vie'), tr('Effet exact inconnu des joueurs.')],
   dev: [tr('Développement'), tr('Semble augmenter le volume des marchés.')],
 };
-// Avec quotas (S.quota) : chaque point au-delà est pénalisé, le surplus va vers population, score et économie.
+// Avec quotas (S.quota) : un point au-delà ne rapporte rien et coûte même un peu. Le calcul cherche alors la population,
+// le score et l'économie des ports. Une pénalité trop forte ferait éviter les stations T3, qui augmentent tout à la fois.
 // Sans quotas : un point au-delà compte seulement pour 2 %.
 // dev : relevés de joueurs. tech : 35 suffit aux services, 100 seulement si on vise la haute technologie. sec : seuil estimé. wealth, sol : inconnu, prudence.
 const CAPS = {
@@ -368,7 +369,7 @@ const CAPS = {
   sol: () => 20,
   dev: () => 20,
 };
-const rest = S => (S.quota === false ? 0.02 : -1),
+const rest = S => (S.quota === false ? 0.02 : -0.1),
   scoreBonus = (S, score) => (S.quota === false ? score / 1000 : score / 2);
 const useful = (S, k, v) => (CAPS[k] ? Math.min(v, CAPS[k](S)) + rest(S) * Math.max(0, v - CAPS[k](S)) : v);
 const usefulSum = (S, s) => ALLSTATS.reduce((a, k) => a + useful(S, k, s[k]), 0);
@@ -380,7 +381,9 @@ const ALLSTATS = ['pop', 'mpop', 'sec', 'tech', 'wealth', 'sol', 'dev'];
 // Mega Guide 2.3, à long terme : 3,1 et 1,8 milliards au palier 3, 100 millions pour un Coriolis autour d'un monde terrestre.
 // Port au sol : environ 48 millions même au palier 1, contre 0,4 pour un avant-poste en orbite. Compté une fois par corps.
 const POPG = 2;
-const POPB = { elw: [0, 0, 1, 30], ww: [0, 0, 0.6, 18] };
+// Même échelle que POPG (2 pour 48 millions) : 3,1 milliards valent donc environ 120. Avec moins, le calcul laisserait
+// un avant-poste autour du monde terrestre et mettrait la station T3 près de colonies qui renforcent son économie.
+const POPB = { elw: [0, 0, 4, 120], ww: [0, 0, 2, 75] };
 const popBody = (S, items) => {
   const m = {};
   for (const x of items) {
@@ -405,8 +408,14 @@ async function optimize(state, base, opt, tick) {
     if (b.k !== 'ac') O += Math.max(0, b.o - u[i].o);
     G += Math.max(0, b.g - u[i].g);
   });
-  // ceintures d'astéroïdes : seule une base d'astéroïde y est possible
-  const belts = state.bodies.reduce((v, b, i) => v + (b.k === 'ac' ? Math.max(0, b.o - u[i].o) : 0), 0);
+  // ceintures d'astéroïdes : ports et avant-postes, mais pas d'installations
+  // avec un seul port par corps, chaque ceinture n'en reçoit qu'un
+  const port = x => ['starport', 'outpost'].includes(BY[x.t].cls);
+  const belts = state.bodies.reduce((v, b, i) => {
+    if (b.k !== 'ac') return v;
+    const libre = Math.max(0, b.o - u[i].o);
+    return v + (opt.solo ? (base.some(x => x.b === i && port(x)) ? 0 : Math.min(1, libre)) : libre);
+  }, 0);
   const have = new Set(base.map(x => x.t)),
     [e1, e2] = opt.eco || [],
     st = (t, k) => statOf(t, k, false, opt.adj);
@@ -475,18 +484,19 @@ async function optimize(state, base, opt, tick) {
   const lone = opt.solo
     ? state.bodies.filter(
         (b, i) =>
-          b.k !== 'ac' &&
           b.o + b.g > u[i].o + u[i].g &&
           !base.some(z => z.b === i && ['starport', 'outpost'].includes(BY[z.t].cls)),
       ).length
     : Infinity;
   const jobs = [];
-  for (let x = 0; x <= Math.min(4, O); x++)
-    for (let y = 0; y <= Math.min(4, G, 4 - x); y++)
-      for (let a = 0; a <= Math.min(5, O - x + belts); a++) {
+  // x stations T3 en orbite, y ports T3 au sol, a stations T2. Leur prix qui monte limite vite le nombre possible.
+  const MAX = 12;
+  for (let x = 0; x <= Math.min(MAX, O + belts); x++)
+    for (let y = 0; y <= Math.min(MAX, G, MAX - x); y++)
+      for (let a = 0; a <= Math.min(MAX, O + belts - x); a++) {
         const z = Math.min(a, belts),
-          c = a - z; // z bases d'astéroïde d'abord, elles ne prennent aucun autre emplacement
-        if (x + y + c > lone) continue;
+          c = a - z; // z bases d'astéroïde d'abord, elles laissent les autres emplacements libres
+        if (x + y + a > lone) continue;
         const seqs = [
           Array(x + y)
             .fill(3)
@@ -510,7 +520,7 @@ async function optimize(state, base, opt, tick) {
             }
           });
           // borne haute : 2 points T3 au plus par emplacement au sol, 1 par orbital
-          if (need3 - s0.end.t3 > 2 * (G - y) + (O - x - c)) continue;
+          if (need3 - s0.end.t3 > 2 * (G - y) + (O + belts - x - a)) continue;
           jobs.push({ x, y, a: c, z, c2, need3 });
         }
       }
@@ -525,13 +535,16 @@ async function optimize(state, base, opt, tick) {
       ...Array(j.a).fill(P2),
     ];
     // contraintes « >= » : coefficients par type, puis valeur à atteindre
-    const use = non.map(t => ({ t, v: val(t), cap: t.orb ? O : G })).filter(z => z.cap);
+    const use = non
+      .map(t => ({ t, v: val(t), cap: !t.orb ? G : t.cls === 'installation' ? O : O + belts }))
+      .filter(z => z.cap);
     const rows = [
-      [z => (z.t.orb ? -1 : 0), -(O - j.x - j.a)],
+      [z => (z.t.orb ? -1 : 0), -(O + belts - j.x - j.a - j.z)],
+      [z => (z.t.orb && z.t.cls === 'installation' ? -1 : 0), -O],
       [z => (z.t.orb ? 0 : -1), -(G - j.y)],
       [z => (z.t.tier === 1 ? z.t.give : -z.t.need), j.c2 - s0.end.t2],
       [z => (z.t.tier === 1 ? 0 : z.t.give), j.need3 - s0.end.t3],
-      ...(opt.solo ? [[z => (z.t.cls === 'outpost' ? -1 : 0), j.x + j.y + j.a - lone]] : []),
+      ...(opt.solo ? [[z => (z.t.cls === 'outpost' ? -1 : 0), j.x + j.y + j.a + j.z - lone]] : []),
       ...mins.map(([k, v]) => [
         z => statOf(z.t, k, false, opt.adj),
         v - tot[k] - ports.reduce((q, t) => q + statOf(t, k, false, opt.adj), 0),
@@ -725,23 +738,45 @@ function place(state, base, types) {
   });
   const items = base.slice(),
     u = usage(state.bodies, base),
-    free = state.bodies.map((b, i) => ({ o: b.k === 'ac' ? 0 : b.o - u[i].o, g: b.g - u[i].g }));
+    free = state.bodies.map((b, i) => ({ o: b.o - u[i].o, g: b.g - u[i].g })),
+    belt = i => state.bodies[i].k === 'ac';
+  // les installations ne vont pas sur les ceintures : on leur garde assez d'emplacements ailleurs
+  let reste = types.filter(t => t.cls === 'installation' && t.orb).length;
+  const ailleurs = () => free.reduce((v, f, i) => v + (belt(i) ? 0 : Math.max(0, f.o)), 0);
+  // la ceinture libre la moins occupée, -1 s'il n'y en a pas
+  const ceinture = () => {
+    let m = -1;
+    const pris = i => state.bodies[i].o - free[i].o;
+    free.forEach((f, i) => {
+      if (belt(i) && f.o > 0 && (m < 0 || pris(i) < pris(m))) m = i;
+    });
+    return m;
+  };
   for (const t of types) {
     const k = t.orb ? 'o' : 'g';
     let bi = -1;
     if (t.id === 'asteroid') {
-      bi = state.bodies.findIndex((b, i) => b.k === 'ac' && b.o > usage(state.bodies, items)[i].o);
+      bi = ceinture();
       if (bi < 0) return null;
+      free[bi].o--;
       items.push({ id: newId(), t: t.id, b: bi, st: 'plan' });
       continue;
     }
+    const inst = t.orb && t.cls === 'installation',
+      surCeinture = t.orb && !inst && ailleurs() <= reste, // il ne reste ailleurs que la place des installations
+      ok = (f, i) => f[k] > 0 && (!t.orb || (inst ? !belt(i) : !surCeinture || belt(i)));
+    if (inst) reste--;
     if (t.port) {
       free.forEach((f, i) => {
-        if (f[k] > 0 && (bi < 0 || big[i][k] < big[bi][k] || (big[i][k] === big[bi][k] && f.g > free[bi].g)))
+        if (ok(f, i) && (bi < 0 || big[i][k] < big[bi][k] || (big[i][k] === big[bi][k] && f.g > free[bi].g)))
           bi = i;
       });
       if (bi >= 0) big[bi][k]++;
-    } else bi = free.findIndex(f => f[k] > 0);
+    } else {
+      // un avant-poste en orbite va d'abord sur une ceinture
+      if (t.orb && !inst) bi = ceinture();
+      if (bi < 0) bi = free.findIndex(ok);
+    }
     if (bi < 0) return null;
     free[bi][k]--;
     items.push({ id: newId(), t: t.id, b: bi, st: 'plan' });
