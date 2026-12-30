@@ -68,14 +68,14 @@ const ROWS = [
 ["eunostus","Centre industriel","Industrial Hub","hub",2,0,1,1,"–","Industrie",5,1,1,0,3,5,-4,3,"outpostMining","molae tellus_i tellus"]
 ];
 const STATS = [
-  ['score', 'Score système'],
-  ['pop', 'Population'],
-  ['mpop', 'Population max'],
-  ['sec', 'Sécurité'],
-  ['tech', 'Technologie'],
-  ['wealth', 'Richesse'],
-  ['sol', 'Niveau de vie'],
-  ['dev', 'Développement'],
+  ['score', tr('Score système')],
+  ['pop', tr('Population')],
+  ['mpop', tr('Population max')],
+  ['sec', tr('Sécurité')],
+  ['tech', tr('Technologie')],
+  ['wealth', tr('Richesse')],
+  ['sol', tr('Niveau de vie')],
+  ['dev', tr('Développement')],
 ];
 const TYPES = ROWS.map(r => {
   const [
@@ -102,8 +102,8 @@ const TYPES = ROWS.map(r => {
   ] = r;
   return {
     id,
-    fr,
-    en,
+    nom: tr(fr), // nom affiché, dans la langue de la page
+    en, // nom dans le jeu
     cls,
     tier,
     orb: !!orb,
@@ -143,7 +143,10 @@ const PRE = {
 };
 PRE.satellite.re = /^Satellite/;
 PRE.comms.re = /^Communication/;
-for (const k in PRE) PRE[k].ids = TYPES.filter(t => PRE[k].re.test(t.en)).map(t => t.id);
+for (const k in PRE) {
+  PRE[k].nom = tr(PRE[k].fr);
+  PRE[k].ids = TYPES.filter(t => PRE[k].re.test(t.en)).map(t => t.id);
+}
 
 // n = rang du port parmi TOUS les ports T2 et T3 du système, port principal exclu (1, 2, 3…)
 const portCost = (tier, n) => (tier === 3 ? 6 * Math.max(1, n - 1) : Math.max(3, 2 * n - 1));
@@ -175,13 +178,14 @@ function simulate(items) {
         cost = portCost(t.tier, n);
       }
       if (t.port && Number.isFinite(it.cost)) cost = it.cost;
-      if (t.pre && !PRE[t.pre].ids.some(x => seen.has(x))) err.push('Il faut d’abord ' + PRE[t.pre].fr);
+      if (t.pre && !PRE[t.pre].ids.some(x => seen.has(x)))
+        err.push(tr('Il faut d’abord {quoi}', { quoi: PRE[t.pre].nom }));
     }
     if (t.tier === 2) b2 -= cost;
     else if (t.tier === 3) b3 -= cost;
     if (it.st === 'plan' && cost) {
-      if (t.tier === 2 && b2 < 0) err.push('Il manque ' + -b2 + ' point' + (b2 < -1 ? 's' : '') + ' T2');
-      if (t.tier === 3 && b3 < 0) err.push('Il manque ' + -b3 + ' point' + (b3 < -1 ? 's' : '') + ' T3');
+      if (t.tier === 2 && b2 < 0) err.push(trn(-b2, 'Il manque {n} point T2', 'Il manque {n} points T2'));
+      if (t.tier === 3 && b3 < 0) err.push(trn(-b3, 'Il manque {n} point T3', 'Il manque {n} points T3'));
     }
     if (t.tier === 1) b2 += t.give;
     else b3 += t.give;
@@ -345,14 +349,14 @@ const usage = (bodies, items) =>
 
 // Priorités proposées : clé → [nom, ce que ça change en jeu]
 const PRIO = {
-  bonus: ['Bonus', 'Toutes les statistiques utiles, la population et l’économie des ports.'],
-  eco: ['Économie des ports', 'Des ports bien spécialisés, avec le plus de liens forts possible.'],
-  score: ['Score du système', 'Compte pour la paie hebdomadaire de l’architecte.'],
-  pop: ['Population', 'Plus d’habitants, donc plus de marchandises produites.'],
-  tech: ['Technologie', 'Ouvre le chantier naval et l’équipement, avec plus de modules.'],
-  wealth: ['Richesse', 'Effet exact inconnu des joueurs.'],
-  sol: ['Niveau de vie', 'Effet exact inconnu des joueurs.'],
-  dev: ['Développement', 'Semble augmenter le volume des marchés.'],
+  bonus: [tr('Bonus'), tr('Toutes les statistiques utiles, la population et l’économie des ports.')],
+  eco: [tr('Économie des ports'), tr('Des ports bien spécialisés, avec le plus de liens forts possible.')],
+  score: [tr('Score du système'), tr('Compte pour la paie hebdomadaire de l’architecte.')],
+  pop: [tr('Population'), tr('Plus d’habitants, donc plus de marchandises produites.')],
+  tech: [tr('Technologie'), tr('Ouvre le chantier naval et l’équipement, avec plus de modules.')],
+  wealth: [tr('Richesse'), tr('Effet exact inconnu des joueurs.')],
+  sol: [tr('Niveau de vie'), tr('Effet exact inconnu des joueurs.')],
+  dev: [tr('Développement'), tr('Semble augmenter le volume des marchés.')],
 };
 // Avec quotas (S.quota) : chaque point au-delà est pénalisé, le surplus va vers population, score et économie.
 // Sans quotas : un point au-delà compte seulement pour 2 %.
@@ -442,7 +446,9 @@ async function optimize(state, base, opt, tick) {
     P2 = BY.no_truss;
   if (O + G + belts === 0)
     throw Error(
-      'aucun emplacement libre. Tout est déjà construit. Vérifie les emplacements dans l’onglet Planètes.',
+      tr(
+        'aucun emplacement libre. Tout est déjà construit. Vérifie les emplacements dans l’onglet Planètes.',
+      ),
     );
   // gain de population si x stations T3 et a Coriolis vont sur les meilleurs corps libres
   const rich = state.bodies

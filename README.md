@@ -39,11 +39,29 @@ Ne mets jamais `env.php` sur GitHub (il est déjà dans `.gitignore`).
 | `view/` | Le HTML |
 | `utils/` | Petites fonctions : `e()` contre le XSS, CSRF, mail |
 | `sql/` | La création des tables |
+| `lang/` | Les traductions, un fichier par langue |
 
 Tout le style est dans `public/assets/css/style.css`. Il ne reste dans le JavaScript que les couleurs et les tailles calculées.
 
 Ordre de lecture conseillé pour le PHP : `public/index.php`, `Controller.php`, `ControllerAuth.php`,
 `ModelUtilisateur.php`, `ViewAuth.php`, puis `ControllerSysteme.php` (l'API en JSON) et `ControllerSpansh.php`.
+
+## Les langues
+
+Le site est en anglais par défaut. Le visiteur change avec EN, FR, DE, ES en haut de la page, et un cookie retient son choix.
+On peut aussi donner un lien direct dans une langue : `https://tonsite/?langue=fr`.
+
+Dans le code, les textes sont écrits en français dans `tr('…')`. Ce texte sert de clé dans `lang/en.json`, `lang/de.json` et `lang/es.json`.
+Il n'y a pas de `fr.json` : le français est déjà dans le code.
+
+- **Changer une traduction** : modifie la partie de droite dans le fichier de la langue.
+- **Ajouter ou modifier un texte** : écris-le en français dans `tr('…')`, puis ajoute la même phrase dans les trois fichiers.
+- **Ajouter une langue** : ajoute-la dans `LANGUES` (`utils/langue.php`), copie `lang/en.json` et `view/textes/en/`, puis traduis.
+- **Changer la langue par défaut** : `LANGUE_DEFAUT` dans `utils/langue.php`.
+- **Vérifier** : `php lang/verifier.php` affiche les textes oubliés.
+
+Avec un nombre, `trn(n, '{n} port', '{n} ports')` choisit le singulier ou le pluriel.
+Les pages longues (confidentialité, mentions légales, à propos) sont dans `view/textes/`, un dossier par langue.
 
 ## Le JavaScript
 

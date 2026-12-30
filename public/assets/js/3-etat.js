@@ -7,7 +7,7 @@
 //   $(x) = raccourci pour document.getElementById(x).
 const $ = i => document.getElementById(i),
   esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
-  nf = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d || 0).toLocaleString('fr-FR').replace('-', '−'),
+  nf = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d || 0).toLocaleString(LANGUE).replace('-', '−'),
   sg = x => (x > 0 ? '+' : '') + nf(x);
 const GOALS = ['industrial', 'hightech', 'refinery', 'extraction', 'agriculture', 'tourism', 'military'];
 let S,
@@ -82,7 +82,7 @@ const save = () => {
   } catch {}
   synchroPlusTard();
 };
-const pc = x => nf(x * 100, 0) + ' %',
+const pc = x => nf(x * 100, 0) + PCT,
   ecoTxt = (m, n = 4) =>
     topEco(m)
       .filter(x => x[1] >= 0.1)
@@ -104,8 +104,7 @@ const dualTxt = m => {
   return d
     ? /* HTML */ `
         <span class="dual">
-          Double économie : ${ECO[d.p[0]]} et
-          ${ECO[d.p[1]]}${d.third ? `. ${ECO[d.third]}, en 3e, peut réduire leur stock` : ''}
+          ${tr('Double économie : {a} et {b}', { a: ECO[d.p[0]], b: ECO[d.p[1]] })}${d.third ? '. ' + tr('{eco}, en 3e, peut réduire leur stock', { eco: ECO[d.third] }) : ''}
         </span>
       `
     : '';
@@ -113,7 +112,7 @@ const dualTxt = m => {
 const sysTxt = q =>
   q
     ? q.list.map(([k]) => `<i class="sw" style="background:${ECOL[k][0]}"></i>${ECO[k]}`).join(' / ')
-    : 'aucune';
+    : tr('aucune');
 const portHere = b => {
   const { m } = bodyEconomies(b);
   selfBuffs(S, b, m, false);
@@ -123,7 +122,7 @@ const drop = () => {
   if (result) {
     result = null;
     $('res').innerHTML = '';
-    $('prog').textContent = 'Le plan ou les réglages ont changé : relance « Calculer ».';
+    $('prog').textContent = tr('Le plan ou les réglages ont changé : relance « Calculer ».');
   }
 };
 const edit = f => {
@@ -141,9 +140,9 @@ const bname = i =>
   S.bodies[i].k === 'ac'
     ? S.bodies[i].n
     : S.bodies[i].n === 'Étoile'
-      ? 'Étoile'
+      ? tr('Étoile') // enregistré en français, traduit à l'affichage
       : /^\d/.test(S.bodies[i].n)
-        ? 'Corps ' + S.bodies[i].n
+        ? tr('Corps {nom}', { nom: S.bodies[i].n })
         : S.bodies[i].n;
 const free = t => {
   const u = usage(S.bodies, S.items),
@@ -151,11 +150,11 @@ const free = t => {
   return S.bodies.map((b, i) => (fits(t, b) ? b[k] - u[i][k] : 0));
 };
 const groups = [
-  ['Ports T2 et T3', t => t.port],
-  ['Avant-postes', t => t.cls === 'outpost'],
-  ['Installations', t => t.cls === 'installation'],
-  ['Colonies', t => t.cls === 'settlement'],
-  ['Centres', t => t.cls === 'hub'],
+  [tr('Ports T2 et T3'), t => t.port],
+  [tr('Avant-postes'), t => t.cls === 'outpost'],
+  [tr('Installations'), t => t.cls === 'installation'],
+  [tr('Colonies'), t => t.cls === 'settlement'],
+  [tr('Centres'), t => t.cls === 'hub'],
 ];
 const optT = (sel, f = () => 1) =>
   groups
@@ -164,7 +163,7 @@ const optT = (sel, f = () => 1) =>
       return l.length
         ? /* HTML */ `
             <optgroup label="${g}">
-              ${l.map(t => `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${t.fr}</option>`).join('')}
+              ${l.map(t => `<option value="${t.id}"${t.id === sel ? ' selected' : ''}>${t.nom}</option>`).join('')}
             </optgroup>
           `
         : '';
@@ -187,7 +186,7 @@ function drawAdd() {
     .map(
       (b, i) => /* HTML */ `
         <option value="${i}" ${f[i] > 0 ? '' : ' disabled'}>
-          ${esc(bname(i))} (${Math.max(0, f[i])} libre${f[i] > 1 ? 's' : ''})
+          ${esc(bname(i))} (${trn(Math.max(0, f[i]), '{n} libre', '{n} libres')})
         </option>
       `,
     )
@@ -196,14 +195,20 @@ function drawAdd() {
   $('aB').value = w < 0 ? '' : w;
   $('aGo').disabled = w < 0;
   const c = nextCost(t),
-    pre = t.pre ? ' Demande ' + PRE[t.pre].fr + '.' : '';
-  $('aI').textContent =
-    (w < 0 ? 'Plus aucun emplacement ' + (t.orb ? 'orbital' : 'au sol') + ' libre. ' : '') +
-    `${t.en} : ${c ? 'coûte ' + c + ' T' + t.tier : 'gratuit en points'}${t.give ? ', rapporte ' + t.give + ' T' + (t.tier === 1 ? 2 : 3) : ''}.${pre} ${STATS.filter(
-      ([k]) => t[k],
-    )
-      .map(([k, l]) => l + ' ' + sg(t[k]))
-      .join(
-        ', ',
-      )}.${t.ek !== 'none' && t.ek !== 'colony' && ECO[t.ek] ? ' Économie : ' + ECO[t.ek] + '.' : ''}${(UNLOCKS[t.id] || []).length ? ' Débloque ' + UNLOCKS[t.id].join(', ') + '.' : ''}`;
+    bonus = STATS.filter(([k]) => t[k]).map(([k, l]) => l + ' ' + sg(t[k])),
+    debloque = UNLOCKS[t.id] || [];
+  // une phrase par information ; filter(Boolean) enlève celles qui ne s'appliquent pas
+  $('aI').textContent = [
+    w < 0 &&
+      (t.orb ? tr('Plus aucun emplacement orbital libre.') : tr('Plus aucun emplacement au sol libre.')),
+    t.en + '.',
+    c ? tr('Coûte {n} {palier}.', { n: c, palier: 'T' + t.tier }) : tr('Gratuit en points.'),
+    t.give && tr('Rapporte {n} {palier}.', { n: t.give, palier: t.tier === 1 ? 'T2' : 'T3' }),
+    t.pre && tr('Demande {quoi}.', { quoi: PRE[t.pre].nom }),
+    bonus.length && bonus.join(', ') + '.',
+    ECO[t.ek] && tr('Économie : {eco}.', { eco: ECO[t.ek] }),
+    debloque.length && tr('Débloque {quoi}.', { quoi: debloque.join(', ') }),
+  ]
+    .filter(Boolean)
+    .join(' ');
 }

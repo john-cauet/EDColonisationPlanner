@@ -6,7 +6,7 @@ function draw() {
   const s = simulate(S.items),
     u = usage(S.bodies, S.items);
   if (document.activeElement !== $('name')) $('name').value = titre(S);
-  $('vrai').textContent = S.label ? 'Nom en jeu : ' + S.name : '';
+  $('vrai').textContent = S.label ? tr('Nom en jeu : {nom}', { nom: S.name }) : '';
   $('undo').disabled = !hist.length;
   [
     ['n2', s.now.t2],
@@ -16,25 +16,30 @@ function draw() {
   ].forEach(([i, v]) => ($(i).textContent = nf(v)));
   const over = S.bodies.flatMap((b, i) =>
     [
-      ['o', 'orbital'],
-      ['g', 'au sol'],
+      ['o', tr('{corps} : {n} structures en orbite pour {max} emplacements')],
+      ['g', tr('{corps} : {n} structures au sol pour {max} emplacements')],
     ]
       .filter(([k]) => u[i][k] > b[k])
-      .map(([k, l]) => `${bname(i)} : ${u[i][k]} structure(s) pour ${b[k]} emplacement(s) ${l}`),
+      .map(([k, l]) => l.replace('{corps}', bname(i)).replace('{n}', u[i][k]).replace('{max}', b[k])),
   );
   S.items.forEach(x => {
-    if (!fits(BY[x.t], S.bodies[x.b])) over.push(`${bname(x.b)} : ${BY[x.t].fr} impossible sur ce corps`);
+    if (!fits(BY[x.t], S.bodies[x.b]))
+      over.push(
+        tr('{corps} : {structure} impossible sur ce corps', { corps: bname(x.b), structure: BY[x.t].nom }),
+      );
   });
   const er = s.rows.filter(r => r.err.length).length;
   $('v1').className = er || over.length ? 'bad' : 'g';
   TK = techReady(S.items, S.adj);
   $('v1').textContent =
     er || over.length
-      ? [er && er + (er > 1 ? ' étapes bloquées' : ' étape bloquée'), ...over].filter(Boolean).join(' · ')
-      : 'Plan réalisable dans cet ordre';
+      ? [er && trn(er, '{n} étape bloquée', '{n} étapes bloquées'), ...over].filter(Boolean).join(' · ')
+      : tr('Plan réalisable dans cet ordre');
   const n = s.end.ports + 1;
-  $('v2').innerHTML =
-    `Un port de plus coûterait <strong class="g">${portCost(3, n)} T3</strong> ou <strong class="y">${portCost(2, n)} T2</strong>`;
+  $('v2').innerHTML = tr('Un port de plus coûterait {a} ou {b}', {
+    a: `<strong class="g">${portCost(3, n)} T3</strong>`,
+    b: `<strong class="y">${portCost(2, n)} T2</strong>`,
+  });
   const E = economies(S, S.items);
   $('list').innerHTML = s.rows
     .map((r, i) => {
@@ -42,18 +47,18 @@ function draw() {
         p = i === 0,
         c2 = t.tier === 2 ? -r.cost : t.give,
         c3 = t.tier === 3 ? -r.cost : t.tier === 2 ? t.give : 0,
-        al = it.nm || t.fr;
+        al = it.nm || t.nom;
       return /* HTML */ `
         <div class="it${t.port && !p ? ' port' : ''}" data-i="${i}" ${!p ? ' draggable="true"' : ''}>
           <span class="n">${i + 1}</span>
           <span class="s">
             ${
               /* HTML */ `
-                <select data-a="st" aria-label="État de ${esc(al)}">
+                <select data-a="st" aria-label="${tr('État de {nom}', { nom: esc(al) })}">
                   ${[
-                    ['done', 'Construit'],
-                    ['wip', 'En chantier'],
-                    ['plan', 'Prévu'],
+                    ['done', tr('Construit')],
+                    ['wip', tr('En chantier')],
+                    ['plan', tr('Prévu')],
                   ]
                     .map(([k, l]) => `<option value="${k}"${it.st === k ? ' selected' : ''}>${l}</option>`)
                     .join('')}
@@ -65,16 +70,16 @@ function draw() {
             ${
               p
                 ? /* HTML */ `
-                    <select data-a="t" aria-label="Port principal">
+                    <select data-a="t" aria-label="${tr('Port principal')}">
                       ${optT(it.t, x => (okP(x) || x.id === it.t) && x.orb && (x.port || x.cls === 'outpost'))}
                     </select>
-                    <small>Port principal${it.nm ? ', ' + esc(it.nm) : ''}</small>
+                    <small>${tr('Port principal')}${it.nm ? ', ' + esc(it.nm) : ''}</small>
                   `
-                : `<strong>${t.fr}</strong><small>${esc(it.nm || t.en)}</small>`
+                : `<strong>${t.nom}</strong><small>${esc(it.nm || (t.en === t.nom ? '' : t.en))}</small>`
             }${r.err.map(e => `<span class="er">${e}</span>`).join('')}
           </span>
           <span class="bd">
-            <select data-a="b" aria-label="Corps de ${esc(al)}">
+            <select data-a="b" aria-label="${tr('Corps de {nom}', { nom: esc(al) })}">
               ${S.bodies.map((b, j) => `<option value="${j}"${j === it.b ? ' selected' : ''}>${esc(bname(j))}</option>`).join('')}
             </select>
           </span>
@@ -90,11 +95,11 @@ function draw() {
                         data-a="cost"
                         id="c${i}"
                         value="${r.cost}"
-                        aria-label="Coût du port ${t.fr}"
+                        aria-label="${tr('Coût du port {nom}', { nom: t.nom })}"
                       />
                       T${t.tier}
                     </span>
-                    ${it.cost != null ? '<br><small>saisi à la main</small>' : ''}${t.tier === 2 ? '<br>' + cube(t.give, 'g') : ''}
+                    ${it.cost != null ? `<br><small>${tr('saisi à la main')}</small>` : ''}${t.tier === 2 ? '<br>' + cube(t.give, 'g') : ''}
                   `
                 : [cube(c2, 'y'), cube(c3, 'g')].filter(Boolean).join('<br>')
             }
@@ -111,19 +116,19 @@ function draw() {
                 : /* HTML */ `
                     <button
                       data-a="up"
-                      aria-label="Monter ${t.fr}"
+                      aria-label="${tr('Monter {nom}', { nom: t.nom })}"
                       ${i < 2 || (S.items[i - 1].st === 'plan') !== (it.st === 'plan') ? ' disabled' : ''}
                     >
                       ↑
                     </button>
                     <button
                       data-a="dn"
-                      aria-label="Descendre ${t.fr}"
+                      aria-label="${tr('Descendre {nom}', { nom: t.nom })}"
                       ${i === S.items.length - 1 || (S.items[i + 1].st === 'plan') !== (it.st === 'plan') ? ' disabled' : ''}
                     >
                       ↓
                     </button>
-                    <button data-a="rm" aria-label="Retirer ${t.fr}">×</button>
+                    <button data-a="rm" aria-label="${tr('Retirer {nom}', { nom: t.nom })}">×</button>
                   `
             }
           </span>
@@ -134,8 +139,8 @@ function draw() {
                     E[i].main
                       ? /* HTML */ `
                           <br />
-                          ${E[i].strong} lien${E[i].strong > 1 ? 's' : ''} fort${E[i].strong > 1 ? 's' : ''},
-                          ${E[i].weak} faible${E[i].weak > 1 ? 's' : ''}
+                          ${trn(E[i].strong, '{n} lien fort', '{n} liens forts')},
+                          ${trn(E[i].weak, '{n} lien faible', '{n} liens faibles')}
                         `
                       : ''
                   }</span>`
@@ -153,19 +158,21 @@ function draw() {
     uo = u.reduce((q, x) => q + x.o, 0),
     ug = u.reduce((q, x) => q + x.g, 0);
   $('stats').innerHTML =
-    '<span class="h"></span><span class="h">Construit</span><span class="h">Fin</span>' +
+    `<span class="h"></span><span class="h">${tr('Construit')}</span><span class="h">${tr('Fin')}</span>` +
     STATS.map(
       ([k, l]) => /* HTML */ `
-        <span>${l}${CAPS[k] ? `<small class="bloc">utile jusqu’à ${CAPS[k](S)}</small>` : ''}</span>
+        <span>
+          ${l}${CAPS[k] ? `<small class="bloc">${tr('utile jusqu’à {n}', { n: CAPS[k](S) })}</small>` : ''}
+        </span>
         <b class="${a[k] < 0 ? 'bad' : ''}">${nf(a[k])}</b>
         <b class="${z[k] < 0 ? 'bad' : ''}">${nf(z[k])}</b>
       `,
     ).join('') +
     /* HTML */ `
-      <span>Orbital libre</span>
+      <span>${tr('Orbital libre')}</span>
       <b></b>
       <b>${O - uo} / ${O}</b>
-      <span>Au sol libre</span>
+      <span>${tr('Au sol libre')}</span>
       <b></b>
       <b>${G - ug} / ${G}</b>
     `;
@@ -183,18 +190,21 @@ function draw() {
   drawSys();
   const rm = reserveMod(S),
     rem = [
-      ['bh', 'trou noir'],
-      ['ns', 'étoile à neutrons'],
-      ['wd', 'naine blanche'],
+      ['bh', tr('trou noir')],
+      ['ns', tr('étoile à neutrons')],
+      ['wd', tr('naine blanche')],
     ].filter(([k]) => hasKind(S, k));
   $('sysB').innerHTML =
-    'Bonus dans tout le système : ' +
+    tr('Bonus dans tout le système :') +
+    ' ' +
     ([
-      rm ? `Extraction, Industrie et Raffinerie <strong>${sg(rm * 100)} %</strong> (réserves)` : '',
-      ...rem.map(([, l]) => `Tourisme <strong>+40 %</strong> (${l})`),
+      rm
+        ? `${ECO.extraction}, ${ECO.industrial}, ${ECO.refinery} <strong>${sg(rm * 100)}${PCT}</strong> (${tr('réserves')})`
+        : '',
+      ...rem.map(([, l]) => `${ECO.tourism} <strong>+40${PCT}</strong> (${l})`),
     ]
       .filter(Boolean)
-      .join(', ') || 'aucun') +
+      .join(', ') || tr('aucun')) +
     '.';
   const neutral = { reserve: 'common', bodies: [] },
     open = new Set([...document.querySelectorAll('#bodies details[open]')].map(d => d.dataset.d));
@@ -229,9 +239,9 @@ function draw() {
                 id="bo${i}"
                 data-k="o"
                 value="${b.o}"
-                aria-label="Emplacements orbitaux de ${esc(bname(i))}"
+                aria-label="${tr('Emplacements orbitaux de {nom}', { nom: esc(bname(i)) })}"
               />
-              <small>${u[i].o} pris</small>
+              <small>${tr('{n} pris', { n: u[i].o })}</small>
             </span>
             <span>
               ${
@@ -244,18 +254,18 @@ function draw() {
                         id="bg${i}"
                         data-k="g"
                         value="${b.g}"
-                        aria-label="Emplacements au sol de ${esc(bname(i))}"
+                        aria-label="${tr('Emplacements au sol de {nom}', { nom: esc(bname(i)) })}"
                       />
-                      <small>${u[i].g} pris</small>
+                      <small>${tr('{n} pris', { n: u[i].g })}</small>
                     `
               }
             </span>
-            <span class="e1">
+            <span class="e1" data-titre="${tr('Port colonie ici')}">
               <span class="eco">
-                ${b.k === 'ac' ? 'Base d’astéroïde seulement' : ecoTxt(portHere(b), 6) || 'Inconnue'}
+                ${b.k === 'ac' ? tr('Base d’astéroïde seulement') : ecoTxt(portHere(b), 6) || tr('Inconnue')}
               </span>
             </span>
-            <ul class="e2">
+            <ul class="e2" data-titre="${tr('Bonus des liens forts')}">
               ${
                 bo
                   .map(([e, l]) => {
@@ -263,20 +273,20 @@ function draw() {
                     return /* HTML */ `
                       <li>
                         ${ECO[e]}
-                        <strong class="${v < 0 ? 'bad' : v > 0 ? 'g' : ''}">${sg(v * 100)} %</strong>
+                        <strong class="${v < 0 ? 'bad' : v > 0 ? 'g' : ''}">${sg(v * 100)}${PCT}</strong>
                         <small class="en-ligne">${l.map(x => x[0]).join(', ')}</small>
                       </li>
                     `;
                   })
-                  .join('') || '<li class="mut">Aucun</li>'
+                  .join('') || `<li class="mut">${tr('Aucun')}</li>`
               }
             </ul>
             <details data-d="${i}" ${open.has(String(i)) ? ' open' : ''}>
-              <summary>Modifier ce corps</summary>
+              <summary>${tr('Modifier ce corps')}</summary>
               <div class="ch">
-                <label><input data-k="n" id="bn${i}" value="${esc(b.n)}" aria-label="Nom" /></label>
+                <label><input data-k="n" id="bn${i}" value="${esc(b.n)}" aria-label="${tr('Nom')}" /></label>
                 <label>
-                  <select data-k="k" id="bk${i}" aria-label="Type">
+                  <select data-k="k" id="bk${i}" aria-label="${tr('Type')}">
                     ${Object.entries(BODY)
                       .map(([k, l]) => `<option value="${k}"${k === b.k ? ' selected' : ''}>${l}</option>`)
                       .join('')}
@@ -296,9 +306,10 @@ function draw() {
                   )
                   .join('')}
                 <button
-                  data-del${used || S.bodies.length < 2 ? ' disabled title="Retire d’abord ses structures"' : ''}
+                  data-del
+                  ${used || S.bodies.length < 2 ? `disabled title="${tr('Retire d’abord ses structures')}"` : ''}
                 >
-                  Supprimer
+                  ${tr('Supprimer')}
                 </button>
               </div>
             </details>
@@ -311,7 +322,7 @@ function draw() {
 let drawn = '';
 const drawSys = () => {
   $('sys').innerHTML = Object.keys(LIB)
-    .sort((a, b) => titre(LIB[a]).localeCompare(titre(LIB[b]), 'fr'))
+    .sort((a, b) => titre(LIB[a]).localeCompare(titre(LIB[b]), LANGUE))
     .map(n => `<option value="${esc(n)}"${n === S.name ? ' selected' : ''}>${esc(titre(LIB[n]))}</option>`)
     .join('');
   drawList();
@@ -321,8 +332,12 @@ const svTxt = (items, i, E) => {
   const l = servicesOf(items, i, E, techReady(items, S.adj)).filter(x => !x.never),
     no = l.filter(x => !x.on);
   return no.length
-    ? `Services : ${l.length - no.length} sur ${l.length}. Manque ${no.map(x => x.l).join(', ')}`
-    : 'Services : tous disponibles';
+    ? tr('Services : {n} sur {total}. Manque {liste}', {
+        n: l.length - no.length,
+        total: l.length,
+        liste: no.map(x => x.l).join(', '),
+      })
+    : tr('Services : tous disponibles');
 };
 function drawEco(E) {
   const q = systemEco(S.items, E),
@@ -335,7 +350,9 @@ function drawEco(E) {
           <div
             style="background:${ECOL[k][0]};color:${ECOL[k][1]}${q.list.length < 2 ? ';grid-column:1/-1' : ''}"
           >
-            <span>${i ? 'Économie secondaire' : 'Économie du système en fin de plan (estimation)'}</span>
+            <span>
+              ${i ? tr('Économie secondaire') : tr('Économie du système en fin de plan (estimation)')}
+            </span>
             <b>${ECO[k]}</b>
           </div>
         `,
@@ -345,11 +362,11 @@ function drawEco(E) {
     q0 = D.length ? systemEco(D, economies(S, D)) : null;
   $('ecoNow').innerHTML = /* HTML */ `
     <p>
-      Aujourd’hui :
+      ${tr('Aujourd’hui :')}
       <strong>${sysTxt(q0)}</strong>
     </p>
     <p>
-      Fin du plan :
+      ${tr('Fin du plan :')}
       <strong>${sysTxt(q)}</strong>
     </p>
   `;
@@ -369,9 +386,9 @@ function drawEco(E) {
       return /* HTML */ `
         <div class="er2">
           <span>
-            <strong>${esc(x.nm || t.fr)}</strong>
+            <strong>${esc(x.nm || t.nom)}</strong>
             <small>
-              ${x.nm ? t.fr + ', ' : ''}${esc(bname(x.b))}${q && q.i === i ? '. Donne son économie au système' : ''}
+              ${x.nm ? t.nom + ', ' : ''}${esc(bname(x.b))}${q && q.i === i ? '. ' + tr('Donne son économie au système') : ''}
             </small>
           </span>
           <span>
@@ -391,7 +408,7 @@ function drawSv(E) {
   $('svT').innerHTML = /* HTML */ `
     <thead>
       <tr>
-        <th>Port</th>
+        <th>${tr('Port')}</th>
         ${SERVICES.map(s => `<th>${s.l}</th>`).join('')}
       </tr>
     </thead>
@@ -401,10 +418,10 @@ function drawSv(E) {
           i => /* HTML */ `
             <tr>
               <td>
-                <strong>${esc(S.items[i].nm || BY[S.items[i].t].fr)}</strong>
-                <small>${S.items[i].nm ? BY[S.items[i].t].fr + ', ' : ''}${esc(bname(S.items[i].b))}</small>
+                <strong>${esc(S.items[i].nm || BY[S.items[i].t].nom)}</strong>
+                <small>${S.items[i].nm ? BY[S.items[i].t].nom + ', ' : ''}${esc(bname(S.items[i].b))}</small>
               </td>
-              ${sv[i].map(x => (x.never ? '<td class="mut">jamais</td>' : x.on ? '<td class="oui">oui</td>' : '<td class="non">non</td>')).join('')}
+              ${sv[i].map(x => (x.never ? `<td class="mut">${tr('jamais')}</td>` : x.on ? `<td class="oui">${tr('oui')}</td>` : `<td class="non">${tr('non')}</td>`)).join('')}
             </tr>
           `,
         )
@@ -418,7 +435,7 @@ function drawSv(E) {
     const miss = ports.filter(i => !sv[i][si].on && !sv[i][si].never);
     if (!miss.length) return '';
     if (miss.every(i => sv[i][si].tech))
-      return `<div><h3>${s.l}</h3><p>Il manque un niveau technologique de 35, ou un port T2 ou T3.</p></div>`;
+      return `<div><h3>${s.l}</h3><p>${tr('Il manque un niveau technologique de 35, ou un port T2 ou T3.')}</p></div>`;
     const opts = [],
       ids = m =>
         [...new Set(miss.flatMap(i => (sv[i][si].rule || { [m]: [] })[m]))].filter(id => okP(BY[id]));
@@ -445,22 +462,22 @@ function drawSv(E) {
         k = t.orb ? 'o' : 'g',
         b = all.find(b => fits(t, S.bodies[b]) && S.bodies[b][k] - u[b][k] > 0),
         n = gain(id, b ?? 0);
-      if (n) opts.push({ id, b: b ?? 0, n, fr: b != null, w: 'dans tout le système' });
+      if (n) opts.push({ id, b: b ?? 0, n, fr: b != null, w: tr('dans tout le système') });
     });
     const mb = [...new Set(miss.map(i => S.items[i].b))];
     ids('link')
       .filter(id => !sys.includes(id))
       .forEach(id => {
         const r = best(id, mb);
-        if (r) opts.push({ ...r, w: 'par lien fort, ' + bname(r.b) });
+        if (r) opts.push({ ...r, w: tr('par lien fort') + ', ' + bname(r.b) });
       });
     opts.sort((a, b) => b.fr - a.fr || b.n - a.n);
     return /* HTML */ `
       <div>
         <h3>${s.l}</h3>
         <p class="marge-6">
-          Manque sur ${miss.length} port${miss.length > 1 ? 's' : ''}. Une seule de ces structures suffit pour
-          les ports indiqués.
+          ${trn(miss.length, 'Manque sur {n} port.', 'Manque sur {n} ports.')}
+          ${tr('Une seule de ces structures suffit pour les ports indiqués.')}
         </p>
         ${
           opts
@@ -470,30 +487,32 @@ function drawSv(E) {
               return /* HTML */ `
                 <div class="op">
                   <span>
-                    <strong>${t.fr}</strong>
+                    <strong>${t.nom}</strong>
                     <small>
-                      ${o.w}, active ${o.n}
-                      port${o.n > 1 ? 's' : ''}${t.need ? `, coûte ${t.need} T2` : ''}${
+                      ${o.w},
+                      ${trn(o.n, 'active {n} port', 'active {n} ports')}${t.need ? ', ' + tr('coûte {n} T2', { n: t.need }) : ''}${
                         t.pre && !PRE[t.pre].ids.some(x => have.has(x))
                           ? (c =>
-                              c
-                                ? ', ajoute aussi ' +
-                                  c
-                                    .slice(0, -1)
-                                    .map(x => BY[x.t].fr.toLowerCase())
-                                    .join(' et ')
-                                : `, demande ${PRE[t.pre].fr}`)(o.fr && chain(o.id, o.b))
+                              ', ' +
+                              (c
+                                ? tr('ajoute aussi : {liste}', {
+                                    liste: c
+                                      .slice(0, -1)
+                                      .map(x => minus(BY[x.t].nom))
+                                      .join(', '),
+                                  })
+                                : tr('demande {quoi}', { quoi: PRE[t.pre].nom })))(o.fr && chain(o.id, o.b))
                           : ''
-                      }${o.fr ? '' : '. Aucun emplacement ' + (t.orb ? 'orbital' : 'au sol') + ' libre'}
+                      }${o.fr ? '' : '. ' + (t.orb ? tr('Plus aucun emplacement orbital libre.') : tr('Plus aucun emplacement au sol libre.'))}
                     </small>
                   </span>
-                  <button data-op="${q}" ${o.fr ? '' : ' disabled'}>Ajouter</button>
+                  <button data-op="${q}" ${o.fr ? '' : ' disabled'}>${tr('Ajouter')}</button>
                 </div>
               `;
             })
             .join('') ||
-          '<p class="mut">Aucune structure ne peut l’activer sur ces ports avec tes réglages.</p>'
-        }${opts.length && !opts.some(o => o.fr) ? '<p class="mut haut-8">Retire une structure prévue pour faire de la place.</p>' : ''}
+          `<p class="mut">${tr('Aucune structure ne peut l’activer sur ces ports avec tes réglages.')}</p>`
+        }${opts.length && !opts.some(o => o.fr) ? `<p class="mut haut-8">${tr('Retire une structure prévue pour faire de la place.')}</p>` : ''}
       </div>
     `;
   }).join('');

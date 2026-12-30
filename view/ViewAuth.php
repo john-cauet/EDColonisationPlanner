@@ -22,16 +22,16 @@ class ViewAuth extends View
 
     protected function titre(): string
     {
-        return self::TITRES[$this->formulaire] . ' – ' . SITE_NOM;
+        return tr(self::TITRES[$this->formulaire]) . ' – ' . SITE_NOM;
     }
 
     // Texte du bouton d'envoi
     private function bouton(): string
     {
         return match ($this->formulaire) {
-            'oublie' => 'Recevoir un lien',
-            'reinitialiser' => 'Changer le mot de passe',
-            default => self::TITRES[$this->formulaire],
+            'oublie' => tr('Recevoir un lien'),
+            'reinitialiser' => tr('Changer le mot de passe'),
+            default => tr(self::TITRES[$this->formulaire]),
         };
     }
 
@@ -45,10 +45,10 @@ class ViewAuth extends View
 
         ob_start(); ?>
 <main class="w etroit">
-  <h1><?= e(self::TITRES[$this->formulaire]) ?></h1>
+  <h1><?= e(tr(self::TITRES[$this->formulaire])) ?></h1>
 
   <?php if ($this->formulaire === 'inscription'): ?>
-    <p>Le compte sert seulement à retrouver tes systèmes sur tous tes appareils. L’outil marche aussi sans.</p>
+    <p><?= e(tr('Le compte sert seulement à retrouver tes systèmes sur tous tes appareils. L’outil marche aussi sans.')) ?></p>
   <?php endif ?>
 
   <?php if ($this->message): ?>
@@ -68,7 +68,7 @@ class ViewAuth extends View
 
     <?php if ($avecEmail): ?>
       <label>
-        Email
+        <?= e(tr('Email')) ?>
         <input
           type="email"
           name="email"
@@ -82,7 +82,7 @@ class ViewAuth extends View
 
     <?php if ($nouveauMdp): ?>
       <label>
-        Mot de passe (<?= $minimum ?> caractères au moins)
+        <?= e(tr('Mot de passe ({n} caractères au moins)', ['n' => $minimum])) ?>
         <input
           type="password"
           name="mot_de_passe"
@@ -92,12 +92,12 @@ class ViewAuth extends View
         >
       </label>
       <label>
-        Confirme le mot de passe
+        <?= e(tr('Confirme le mot de passe')) ?>
         <input type="password" name="confirmation" autocomplete="new-password" required>
       </label>
     <?php elseif ($avecMdp): ?>
       <label>
-        Mot de passe
+        <?= e(tr('Mot de passe')) ?>
         <input type="password" name="mot_de_passe" autocomplete="current-password" required>
       </label>
     <?php endif ?>
@@ -106,19 +106,18 @@ class ViewAuth extends View
   </form>
 
   <?php if ($this->formulaire === 'connexion'): ?>
-    <p><a href="<?= e(url('mot-de-passe-oublie')) ?>">Mot de passe oublié</a></p>
+    <p><a href="<?= e(url('mot-de-passe-oublie')) ?>"><?= e(tr('Mot de passe oublié')) ?></a></p>
     <p>
-      Pas encore de compte ?
-      <a href="<?= e(url('inscription')) ?>">Créer un compte</a>
+      <?= e(tr('Pas encore de compte ?')) ?>
+      <a href="<?= e(url('inscription')) ?>"><?= e(tr('Créer un compte')) ?></a>
     </p>
   <?php elseif ($this->formulaire === 'inscription'): ?>
     <p>
-      Déjà un compte ?
-      <a href="<?= e(url('connexion')) ?>">Se connecter</a>
+      <?= e(tr('Déjà un compte ?')) ?>
+      <a href="<?= e(url('connexion')) ?>"><?= e(tr('Se connecter')) ?></a>
     </p>
     <p class="mut">
-      Ce que nous gardons est expliqué dans la
-      <a href="<?= e(url('confidentialite')) ?>">page Confidentialité</a>.
+      <a href="<?= e(url('confidentialite')) ?>"><?= e(tr('Ce que nous gardons sur toi')) ?></a>
     </p>
   <?php endif ?>
 </main>

@@ -19,12 +19,12 @@ class ControllerSpansh extends Controller
         } elseif (is_string($id) && ctype_digit($id) && strlen($id) <= 20) {
             [$adresse, $heures] = ['/dump/' . $id, 6];
         } else {
-            $this->json(['error' => 'Recherche invalide.'], 400);
+            $this->json(['error' => tr('Recherche invalide.')], 400);
         }
 
         $essais = new ModelEssai();
         if ($essais->trop('spansh', $this->ip(), self::PAR_VISITEUR, 10)) {
-            $this->json(['error' => 'Trop de recherches d’un coup. Attends quelques minutes.'], 429);
+            $this->json(['error' => tr('Trop de recherches d’un coup. Attends quelques minutes.')], 429);
         }
         $essais->noter('spansh', $this->ip());
 
@@ -33,7 +33,7 @@ class ControllerSpansh extends Controller
             $this->renvoyer($json);
         }
         if ($essais->trop('spansh-site', 'tous', self::PAR_SITE, 1)) {
-            $this->json(['error' => 'Le site reçoit beaucoup de demandes. Réessaie dans une minute.'], 503);
+            $this->json(['error' => tr('Le site reçoit beaucoup de demandes. Réessaie dans une minute.')], 503);
         }
         $essais->noter('spansh-site', 'tous');
 
@@ -48,13 +48,13 @@ class ControllerSpansh extends Controller
             $this->renvoyer($json);
         }
         if ($code === 404) {
-            $this->json(['error' => 'Système inconnu de Spansh.'], 404);
+            $this->json(['error' => tr('Système inconnu de Spansh.')], 404);
         }
         // Spansh en panne : une vieille réponse vaut mieux que rien.
         if ($json = $cache->lire($adresse, 24 * 30)) {
             $this->renvoyer($json);
         }
-        $this->json(['error' => 'Spansh ne répond pas pour le moment. Réessaie plus tard.'], 502);
+        $this->json(['error' => tr('Spansh ne répond pas pour le moment. Réessaie plus tard.')], 502);
     }
 
     private function renvoyer(string $json): never

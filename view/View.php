@@ -15,6 +15,12 @@ abstract class View
         return '';
     }
 
+    // La même page dans une autre langue, en gardant le reste de l'adresse (?jeton=… par exemple)
+    private function lienLangue(string $code): string
+    {
+        return '?' . http_build_query(['langue' => $code] + $_GET);
+    }
+
     public function page(): string
     {
         $contenu = $this->contenu();
@@ -23,17 +29,23 @@ abstract class View
         $flash = $_SESSION['flash'] ?? '';
         unset($_SESSION['flash']);
 
+        $adresse = SITE_URL . strtok($_SERVER['REQUEST_URI'], '?');
+
         ob_start(); ?>
 <!DOCTYPE html>
-<html lang="fr" data-base="<?= e(BASE_URL) ?>" data-compte="<?= e($idCompte) ?>" data-jeton="<?= e($jeton) ?>">
+<html lang="<?= e(langue()) ?>" data-base="<?= e(BASE_URL) ?>" data-compte="<?= e($idCompte) ?>" data-jeton="<?= e($jeton) ?>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title><?= e($this->titre()) ?></title>
   <meta
     name="description"
-    content="Planifie la colonisation d’un système d’Elite Dangerous : points T2 et T3, bonus des planètes, économies des stations et plan de construction automatique."
+    content="<?= e(tr('Planifie la colonisation d’un système d’Elite Dangerous : points T2 et T3, bonus des planètes, économies des stations et plan de construction automatique.')) ?>"
   >
+  <?php foreach (LANGUES as $code => $nom): ?>
+    <link rel="alternate" hreflang="<?= $code ?>" href="<?= e($adresse . '?langue=' . $code) ?>">
+  <?php endforeach ?>
+  <link rel="alternate" hreflang="x-default" href="<?= e($adresse) ?>">
   <link rel="icon" href="<?= e(asset('icone.svg')) ?>" type="image/svg+xml">
   <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
 </head>
@@ -43,15 +55,26 @@ abstract class View
       <a class="marque" href="<?= e(url()) ?>"><?= e(SITE_NOM) ?></a>
       <span id="synchro" role="status"></span>
       <?php if ($this->utilisateur): ?>
-        <a href="<?= e(url('compte')) ?>">Mon compte</a>
+        <a href="<?= e(url('compte')) ?>"><?= e(tr('Mon compte')) ?></a>
         <form method="post" action="<?= e(url('deconnexion')) ?>">
           <?= champCsrf() ?>
-          <button class="lien">Se déconnecter</button>
+          <button class="lien"><?= e(tr('Se déconnecter')) ?></button>
         </form>
       <?php else: ?>
-        <a href="<?= e(url('connexion')) ?>">Se connecter</a>
-        <a href="<?= e(url('inscription')) ?>">Créer un compte</a>
+        <a href="<?= e(url('connexion')) ?>"><?= e(tr('Se connecter')) ?></a>
+        <a href="<?= e(url('inscription')) ?>"><?= e(tr('Créer un compte')) ?></a>
       <?php endif ?>
+      <span class="langues">
+        <?php foreach (LANGUES as $code => $nom): ?>
+          <a
+            href="<?= e($this->lienLangue($code)) ?>"
+            lang="<?= $code ?>"
+            aria-label="<?= e($nom) ?>"
+            title="<?= e($nom) ?>"
+            <?= $code === langue() ? 'aria-current="true"' : '' ?>
+          ><?= strtoupper($code) ?></a>
+        <?php endforeach ?>
+      </span>
     </div>
   </div>
 
@@ -63,19 +86,17 @@ abstract class View
 
   <footer class="w mut pied">
     <p>
-      Outil de fan non commercial. Il n’est ni approuvé par Frontier Developments, ni représentatif de leurs
-      opinions, et aucun de leurs employés n’y a participé. Elite Dangerous est une marque de Frontier
-      Developments plc.
+      <?= e(tr('Outil de fan non commercial. Il n’est ni approuvé par Frontier Developments, ni représentatif de leurs opinions, et aucun de leurs employés n’y a participé. Elite Dangerous est une marque de Frontier Developments plc.')) ?>
     </p>
     <p>
-      Règles relevées par la communauté : <a href="https://ravencolonial.com/">Raven Colonial</a>
-      et le Mega Guide de CMDR Mechan.
-      Données des systèmes : <a href="https://spansh.co.uk/">Spansh</a>.
+      <?= e(tr('Règles relevées par la communauté :')) ?>
+      <a href="https://ravencolonial.com/">Raven Colonial</a>, Elite Dangerous Colonization Mega Guide (CMDR Mechan).
+      <?= e(tr('Données des systèmes :')) ?> <a href="https://spansh.co.uk/">Spansh</a>.
     </p>
     <p>
-      <a href="<?= e(url('a-propos')) ?>">À propos et licence</a>
-      <a href="<?= e(url('confidentialite')) ?>">Confidentialité</a>
-      <a href="<?= e(url('mentions-legales')) ?>">Mentions légales</a>
+      <a href="<?= e(url('a-propos')) ?>"><?= e(tr('À propos et licence')) ?></a>
+      <a href="<?= e(url('confidentialite')) ?>"><?= e(tr('Confidentialité')) ?></a>
+      <a href="<?= e(url('mentions-legales')) ?>"><?= e(tr('Mentions légales')) ?></a>
     </p>
   </footer>
 

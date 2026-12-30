@@ -59,7 +59,7 @@ abstract class Controller
     {
         $jeton = $_POST['csrf'] ?? '';
         if (!is_string($jeton) || !$this->csrfValide($jeton)) {
-            flash('La page avait expiré. Recommence.');
+            flash(tr('La page avait expiré. Recommence.'));
             $this->rediriger('connexion');
         }
     }

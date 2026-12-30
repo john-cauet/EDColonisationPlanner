@@ -21,17 +21,17 @@ class ControllerCompte extends Controller
         $essais = new ModelEssai();
         $qui = (string) $utilisateur['id_utilisateur'];
         if ($essais->trop('compte', $qui, 5, 15)) {
-            return 'Trop d’essais. Attends 15 minutes.';
+            return tr('Trop d’essais. Attends 15 minutes.');
         }
         if (!password_verify($this->champ('actuel'), $utilisateur['mot_de_passe'])) {
             $essais->noter('compte', $qui);
-            return 'Le mot de passe actuel est incorrect.';
+            return tr('Le mot de passe actuel est incorrect.');
         }
         $modele = new ModelUtilisateur();
         if ($this->champ('action') === 'supprimer') {
             $modele->supprimer($utilisateur['id_utilisateur']);
             $this->fermerSession();
-            flash('Ton compte et tes systèmes ont été supprimés du site.');
+            flash(tr('Ton compte et tes systèmes ont été supprimés du site.'));
             $this->rediriger('connexion');
         }
         $mdp = $this->champ('mot_de_passe');
@@ -40,7 +40,7 @@ class ControllerCompte extends Controller
         }
         $modele->changerMotDePasse($utilisateur['id_utilisateur'], $mdp);
         $this->ouvrirSession($modele->parId($utilisateur['id_utilisateur']));
-        flash('Ton mot de passe a été changé. Tes autres appareils sont déconnectés.');
+        flash(tr('Ton mot de passe a été changé. Tes autres appareils sont déconnectés.'));
         $this->rediriger('compte');
     }
 }

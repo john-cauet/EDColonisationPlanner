@@ -64,7 +64,7 @@ function oublier(nom) {
 function synchroPlusTard() {
   if (!COMPTE || sessionFinie) return;
   if (!suppr.length && !Object.values(LIB).some(aEnvoyer)) return;
-  statut('Enregistrement…');
+  statut(tr('Enregistrement…'));
   clearTimeout(minuteur);
   minuteur = setTimeout(synchroniser, 1000);
 }
@@ -80,7 +80,7 @@ async function synchroniser() {
   try {
     for (const nom of [...suppr]) {
       const { code } = await appel('systemes/supprimer', { nom });
-      if (code !== 200) throw Error('suppression refusée');
+      if (code !== 200) throw Error(tr('suppression refusée'));
       suppr = suppr.filter(n => n !== nom);
       ecrireLocal(KEY_SUPPR, suppr);
     }
@@ -95,22 +95,22 @@ async function synchroniser() {
         LIB[nom] = s;
       } else if (code === 409) conflit(nom, corps);
       else {
-        erreur = corps.error || 'réponse ' + code;
+        erreur = corps.error || tr('réponse {n}', { n: code });
         if (sessionFinie) break;
       }
     }
   } catch {
-    erreur = 'pas de connexion';
+    erreur = tr('pas de connexion');
   }
   envoiEnCours = false;
   ecrireLocal(KEY, { cur: S.name, lib: LIB });
-  if (sessionFinie) statut('Session terminée : reconnecte-toi. Tes changements sont gardés ici.');
+  if (sessionFinie) statut(tr('Session terminée : reconnecte-toi. Tes changements sont gardés ici.'));
   else if (erreur) {
-    statut('Pas encore envoyé (' + erreur + '). Gardé dans ce navigateur.');
+    statut(tr('Pas encore envoyé ({erreur}). Gardé dans ce navigateur.', { erreur }));
     clearTimeout(minuteur);
     minuteur = setTimeout(synchroniser, 30000);
   } else if (Object.values(LIB).some(aEnvoyer)) synchroPlusTard();
-  else statut('Enregistré dans ton compte');
+  else statut(tr('Enregistré dans ton compte'));
 }
 
 // Le même système a été modifié ailleurs : on garde les deux versions
@@ -118,16 +118,19 @@ function conflit(nom, serveur) {
   const mien = nom === S.name ? S : LIB[nom];
   let i = 1,
     autre;
-  do autre = `${nom} (copie${i > 1 ? ' ' + i : ''})`;
+  do autre = `${nom} (${tr('copie')}${i > 1 ? ' ' + i : ''})`;
   while (LIB[autre] && ++i);
   const etaitOuvert = S.name === nom;
-  Object.assign(mien, { name: autre, label: (mien.label || nom) + ' (copie)', v: 0, envoye: 0 });
+  Object.assign(mien, { name: autre, label: `${mien.label || nom} (${tr('copie')})`, v: 0, envoye: 0 });
   LIB[autre] = mien;
   LIB[nom] = clean({ ...serveur.plan, v: serveur.version, envoye: serveur.plan.at });
   if (etaitOuvert) S = mien;
   draw();
   dit(
-    `« ${nom} » a été modifié sur un autre appareil. Les deux versions sont gardées, la tienne s’appelle « ${titre(mien)} ».`,
+    tr(
+      '« {nom} » a été modifié sur un autre appareil. Les deux versions sont gardées, la tienne s’appelle « {copie} ».',
+      { nom, copie: titre(mien) },
+    ),
   );
 }
 
@@ -142,16 +145,18 @@ function remplacerExemple() {
 
 // À l'ouverture de la page : récupère les systèmes du compte
 async function recuperer() {
-  statut('Chargement de ton compte…');
+  statut(tr('Chargement de ton compte…'));
   let r;
   try {
     r = await appel('systemes');
   } catch {
-    statut('Pas de connexion. Tes systèmes sont gardés dans ce navigateur.');
+    statut(tr('Pas de connexion. Tes systèmes sont gardés dans ce navigateur.'));
     return;
   }
   if (r.code !== 200) {
-    statut(sessionFinie ? 'Session terminée : reconnecte-toi.' : 'Ton compte n’a pas pu être chargé.');
+    statut(
+      sessionFinie ? tr('Session terminée : reconnecte-toi.') : tr('Ton compte n’a pas pu être chargé.'),
+    );
     return;
   }
   const distants = new Map(r.corps.systemes.map(s => [s.nom, s]));
@@ -185,19 +190,18 @@ function proposerLocaux() {
         <div class="step">
           <p>
             <strong>
-              ${l.length > 1 ? l.length + ' systèmes créés' : 'Un système créé'} sans compte dans ce
-              navigateur :
+              ${trn(l.length, 'Un système créé sans compte dans ce navigateur :', '{n} systèmes créés sans compte dans ce navigateur :')}
             </strong>
             ${l.map(s => esc(titre(s))).join(', ')}.
           </p>
           <div class="row">
-            <button class="go" data-c="oui">Ajouter à mon compte</button>
-            <button data-c="non">Pas maintenant</button>
+            <button class="go" data-c="oui">${tr('Ajouter à mon compte')}</button>
+            <button data-c="non">${tr('Pas maintenant')}</button>
           </div>
         </div>
       `
     : '';
-  if (l.length) statut('Des systèmes de ce navigateur peuvent être ajoutés, voir « Mes systèmes ».');
+  if (l.length) statut(tr('Des systèmes de ce navigateur peuvent être ajoutés, voir « Mes systèmes ».'));
   $('lCompte').onclick = e => {
     if (!e.target.dataset.c) return;
     $('lCompte').innerHTML = '';
@@ -213,8 +217,10 @@ function proposerLocaux() {
 
 async function demarrerCompte() {
   $('lOu').textContent = COMPTE
-    ? 'Tes systèmes sont enregistrés dans ton compte : tu les retrouves sur tous tes appareils.'
-    : 'Tes systèmes sont enregistrés dans ce navigateur seulement. Avec un compte, tu les retrouves partout.';
+    ? tr('Tes systèmes sont enregistrés dans ton compte : tu les retrouves sur tous tes appareils.')
+    : tr(
+        'Tes systèmes sont enregistrés dans ce navigateur seulement. Avec un compte, tu les retrouves partout.',
+      );
   if (!COMPTE) {
     // déconnecté : on efface la copie des comptes, sauf s'il reste des changements non envoyés
     for (const cle of Object.keys(localStorage)) {

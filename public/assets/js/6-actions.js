@@ -3,7 +3,7 @@ function drawOpt() {
   [0, 1, 2].forEach(i => {
     const e = $('p' + i);
     e.innerHTML =
-      (i ? '<option value="">Aucune</option>' : '') +
+      (i ? `<option value="">${tr('Aucune')}</option>` : '') +
       Object.entries(PRIO)
         .map(([k, [l]]) => `<option value="${k}">${l}</option>`)
         .join('');
@@ -15,9 +15,9 @@ function drawOpt() {
     GOALS.filter(k => k !== no)
       .map(k => `<option value="${k}">${ECO[k]}</option>`)
       .join('');
-  $('e0').innerHTML = o('Au choix de l’outil');
+  $('e0').innerHTML = o(tr('Au choix de l’outil'));
   $('e0').value = S.eco[0];
-  $('e1').innerHTML = o('Au choix de l’outil', S.eco[0]);
+  $('e1').innerHTML = o(tr('Au choix de l’outil'), S.eco[0]);
   $('e1').value = S.eco[1];
   $('e1').disabled = !S.eco[0];
   $('pir').checked = !S.noPirate;
@@ -25,8 +25,10 @@ function drawOpt() {
   $('nomil').checked = S.nomil;
   $('solo').checked = S.solo;
   $('quota').checked = S.quota;
-  $('highI').textContent =
-    `Au moins ${highSec(S)} de sécurité pour ce système. C’est une estimation : Frontier ne publie pas le seuil.`;
+  $('highI').textContent = tr(
+    'Au moins {n} de sécurité pour ce système. C’est une estimation : Frontier ne publie pas le seuil.',
+    { n: highSec(S) },
+  );
 }
 const inQ = s => Object.keys(CAPS).reduce((a, k) => a + Math.min(s[k], CAPS[k](S)), 0);
 const popNote = (S, l) =>
@@ -34,9 +36,14 @@ const popNote = (S, l) =>
     .map(
       b => /* HTML */ `
         <p class="marge-6">
-          Grande station autour de ${esc(bname(b))}, ${BODY[S.bodies[b].k].toLowerCase()} : environ
-          ${S.bodies[b].k === 'elw' ? '3' : '1,8'} milliards d’habitants à long terme, d’après des relevés de
-          joueurs.
+          ${tr(
+            'Grande station autour de {corps} ({type}) : environ {n} milliards d’habitants à long terme, d’après des relevés de joueurs.',
+            {
+              corps: esc(bname(b)),
+              type: minus(BODY[S.bodies[b].k]),
+              n: nf(S.bodies[b].k === 'elw' ? 3 : 1.8),
+            },
+          )}
         </p>
       `,
     )
@@ -232,7 +239,7 @@ $('run').onclick = async () => {
   b.disabled = true;
   result = null;
   $('res').innerHTML = '';
-  $('prog').textContent = 'Calcul en cours…';
+  $('prog').textContent = tr('Calcul en cours…');
   try {
     const base = S.items.filter((x, i) => i === 0 || x.st !== 'plan').map(x => ({ ...x })),
       snap = JSON.parse(JSON.stringify(S)),
@@ -248,14 +255,17 @@ $('run').onclick = async () => {
           solo: S.solo,
           adj: S.adj,
         },
-        p => ($('prog').textContent = `Calcul en cours : ${p} %`),
+        p => ($('prog').textContent = tr('Calcul en cours : {n}', { n: p + PCT })),
       );
     if (!r)
       $('prog').textContent = S.high
-        ? `Impossible d’atteindre ${highSec(S)} de sécurité avec les emplacements libres. Décoche « Haute sécurité obligatoire », ou vérifie les emplacements dans l’onglet Planètes.`
-        : 'Aucune solution avec ces emplacements.';
+        ? tr(
+            'Impossible d’atteindre {n} de sécurité avec les emplacements libres. Décoche « Haute sécurité obligatoire », ou vérifie les emplacements dans l’onglet Planètes.',
+            { n: highSec(S) },
+          )
+        : tr('Aucune solution avec ces emplacements.');
     else if (JSON.stringify(S) !== JSON.stringify(snap))
-      $('prog').textContent = 'Le plan a changé pendant le calcul. Relance-le.';
+      $('prog').textContent = tr('Le plan a changé pendant le calcul. Relance-le.');
     else {
       result = r;
       const s = simulate(r),
@@ -269,25 +279,24 @@ $('run').onclick = async () => {
       $('prog').textContent = '';
       const rank = k => {
         const i = S.prio.indexOf(k === 'mpop' ? 'pop' : k);
-        return i < 0 ? '' : `<span class="pn" title="Priorité ${i + 1}">${i + 1}</span>`;
+        return i < 0 ? '' : `<span class="pn" title="${tr('Priorité {n}', { n: i + 1 })}">${i + 1}</span>`;
       };
       $('res').innerHTML = /* HTML */ `
-        <h3>Proposition</h3>
+        <h3>${tr('Proposition')}</h3>
         ${
           S.high
             ? z.sec >= highSec(snap) - 1e-6
               ? /* HTML */ `
                   <p class="g marge-6">
                     <strong>
-                      Haute sécurité visée : ${nf(z.sec)} pour ${highSec(snap)} demandés (estimation).
+                      ${tr('Haute sécurité visée : {n} pour {max} demandés (estimation).', { n: nf(z.sec), max: highSec(snap) })}
                     </strong>
                   </p>
                 `
               : /* HTML */ `
                   <p class="bad marge-6">
                     <strong>
-                      Haute sécurité non atteinte sans militaire : ${nf(z.sec)} sur ${highSec(snap)}. Autorise
-                      le militaire pour y arriver.
+                      ${tr('Haute sécurité non atteinte sans militaire : {n} sur {max}. Autorise le militaire pour y arriver.', { n: nf(z.sec), max: highSec(snap) })}
                     </strong>
                   </p>
                 `
@@ -299,12 +308,11 @@ $('run').onclick = async () => {
                   ? /* HTML */ `
                       <p class="bad marge-6">
                         <strong>
-                          ${n} port${n > 1 ? 's' : ''} de trop : il en reste plusieurs sur une même planète,
-                          souvent parce qu’ils sont déjà construits.
+                          ${trn(n, '{n} port de trop : il en reste plusieurs sur une même planète, souvent parce qu’ils sont déjà construits.', '{n} ports de trop : il en reste plusieurs sur une même planète, souvent parce qu’ils sont déjà construits.')}
                         </strong>
                       </p>
                     `
-                  : '<p class="g marge-6"><strong>Un seul port par planète : respecté.</strong></p>')(
+                  : `<p class="g marge-6"><strong>${tr('Un seul port par planète : respecté.')}</strong></p>`)(
                 crowd(r, true),
               )
             : ''
@@ -313,7 +321,19 @@ $('run').onclick = async () => {
             ? /* HTML */ `
                 <p class="${miss ? 'bad' : 'g'} marge-6">
                   <strong>
-                    ${miss ? 'Économie demandée non atteinte. ' + (S.items[0] && base.some(x => BY[x.t].port) ? 'Les stations déjà construites l’empêchent, ou il manque des emplacements.' : 'Il manque des emplacements adaptés.') + (S.high ? ' La haute sécurité obligatoire réduit aussi le choix.' : '') : 'Économie demandée atteinte (estimation).'}
+                    ${
+                      miss
+                        ? [
+                            tr('Économie demandée non atteinte.'),
+                            base.some(x => BY[x.t].port)
+                              ? tr(
+                                  'Les stations déjà construites l’empêchent, ou il manque des emplacements.',
+                                )
+                              : tr('Il manque des emplacements adaptés.'),
+                            S.high ? tr('La haute sécurité obligatoire réduit aussi le choix.') : '',
+                          ].join(' ')
+                        : tr('Économie demandée atteinte (estimation).')
+                    }
                   </strong>
                 </p>
               `
@@ -323,23 +343,23 @@ $('run').onclick = async () => {
           ${
             Object.entries(c)
               .sort((a, b) => BY[b[0]].tier - BY[a[0]].tier)
-              .map(([t, n]) => `${n} × ${BY[t].fr}`)
-              .join(', ') || 'Rien à ajouter'
+              .map(([t, n]) => `${n} × ${BY[t].nom}`)
+              .join(', ') || tr('Rien à ajouter')
           }.
         </p>
         <div class="scroll">
           <table class="table-etroite">
             <tr>
-              <th>Total du système</th>
-              <th>Plan actuel</th>
-              <th>Proposition</th>
-              <th>Utile jusqu’à</th>
+              <th>${tr('Total du système')}</th>
+              <th>${tr('Plan actuel')}</th>
+              <th>${tr('Proposition')}</th>
+              <th>${tr('Utile jusqu’à')}</th>
             </tr>
             ${
               S.prio.includes('bonus')
                 ? /* HTML */ `
                     <tr>
-                      <td>Statistiques utiles${rank('bonus')}</td>
+                      <td>${tr('Statistiques utiles')}${rank('bonus')}</td>
                       <td>${nf(inQ(o))}</td>
                       <td><strong>${nf(inQ(z))}</strong></td>
                       <td></td>
@@ -353,28 +373,28 @@ $('run').onclick = async () => {
                   <td>${nf(o[k])}</td>
                   <td><strong>${nf(z[k])}</strong></td>
                   <td class="mut">
-                    ${CAPS[k] ? CAPS[k](snap) + (z[k] > CAPS[k](snap) + 0.5 ? ` (dépassé de ${nf(z[k] - CAPS[k](snap), 0)})` : '') : 'sans limite'}
+                    ${CAPS[k] ? CAPS[k](snap) + (z[k] > CAPS[k](snap) + 0.5 ? ' ' + tr('(dépassé de {n})', { n: nf(z[k] - CAPS[k](snap), 0) }) : '') : tr('sans limite')}
                   </td>
                 </tr>
               `,
             ).join('')}
             <tr>
-              <td>Points restants</td>
+              <td>${tr('Points restants')}</td>
               <td>${(e => `${e.t2} T2, ${e.t3} T3`)(simulate(S.items).end)}</td>
               <td><strong>${s.end.t2} T2, ${s.end.t3} T3</strong></td>
               <td></td>
             </tr>
           </table>
         </div>
-        <button class="go haut-14" id="apply">Remplacer mon plan</button>
-        <h3 class="haut-16">Économies obtenues</h3>
-        <p class="marge-6"><strong>Système (estimation) : ${sysTxt(systemEco(r, E))}</strong></p>
+        <button class="go haut-14" id="apply">${tr('Remplacer mon plan')}</button>
+        <h3 class="haut-16">${tr('Économies obtenues')}</h3>
+        <p class="marge-6"><strong>${tr('Système (estimation) :')} ${sysTxt(systemEco(r, E))}</strong></p>
         ${r
           .map((x, i) =>
             BY[x.t].port
               ? /* HTML */ `
                   <p>
-                    <strong>${BY[x.t].fr}, ${esc(bname(x.b))}</strong>
+                    <strong>${BY[x.t].nom}, ${esc(bname(x.b))}</strong>
                     ${ecoBar(E[i].eco)}
                     <span class="eco">
                       ${ecoTxt(E[i].eco, 5)}${dualTxt(E[i].eco)}
@@ -397,7 +417,7 @@ $('run').onclick = async () => {
       };
     }
   } catch (e) {
-    $('prog').textContent = 'Calcul impossible : ' + e.message;
+    $('prog').textContent = tr('Calcul impossible : {erreur}', { erreur: e.message });
   }
   b.disabled = false;
 };
@@ -412,7 +432,7 @@ $('bodies').onchange = e => {
       () =>
         (b[k] =
           k === 'n'
-            ? e.target.value || 'Corps'
+            ? e.target.value || tr('Corps')
             : k === 'k'
               ? e.target.value
               : Math.max(0, parseInt(e.target.value, 10) || 0)),

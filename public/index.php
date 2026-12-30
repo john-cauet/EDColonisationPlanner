@@ -15,6 +15,7 @@ if (!is_file(RACINE . '/env.php')) {
 }
 require RACINE . '/env.php';
 require RACINE . '/utils/functions.php';
+require RACINE . '/utils/langue.php';
 
 // Charge une classe quand on en a besoin : ControllerAuth → controller/ControllerAuth.php
 spl_autoload_register(function (string $classe): void {
@@ -32,7 +33,7 @@ ini_set('log_errors', '1');
 set_exception_handler(function (Throwable $ex): void {
     error_log((string) $ex);
     http_response_code(500);
-    echo ENV === 'dev' ? '<pre>' . e((string) $ex) . '</pre>' : 'Une erreur est survenue. Réessaie dans un moment.';
+    echo ENV === 'dev' ? '<pre>' . e((string) $ex) . '</pre>' : tr('Une erreur est survenue. Réessaie dans un moment.');
 });
 
 $https = str_starts_with(SITE_URL, 'https://');
@@ -40,6 +41,7 @@ session_set_cookie_params(['path' => BASE_URL, 'httponly' => true, 'secure' => $
 ini_set('session.use_strict_mode', '1');
 session_name('colonisation');
 session_start();
+retenirLangue();
 
 // En-têtes de sécurité : seuls nos propres fichiers peuvent être chargés, et personne ne peut nous mettre dans un cadre.
 header(

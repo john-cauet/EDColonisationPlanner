@@ -8,18 +8,18 @@ class ControllerSysteme extends Controller
 
     private function utilisateurApi(): array
     {
-        return $this->utilisateur() ?? $this->json(['error' => 'Reconnecte-toi.'], 401);
+        return $this->utilisateur() ?? $this->json(['error' => tr('Reconnecte-toi.')], 401);
     }
 
     // Lit et vérifie le JSON envoyé par le navigateur.
     private function corps(): array
     {
         if (!$this->csrfValide($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '')) {
-            $this->json(['error' => 'Recharge la page.'], 403);
+            $this->json(['error' => tr('Recharge la page.')], 403);
         }
         $texte = file_get_contents('php://input', false, null, 0, self::TAILLE_MAXIMUM + 1);
         if (strlen($texte) > self::TAILLE_MAXIMUM) {
-            $this->json(['error' => 'Ce système est trop gros.'], 413);
+            $this->json(['error' => tr('Ce système est trop gros.')], 413);
         }
         $donnees = json_decode($texte, true, 32);
         if (
@@ -28,7 +28,7 @@ class ControllerSysteme extends Controller
             $donnees['nom'] === '' ||
             mb_strlen($donnees['nom']) > 160
         ) {
-            $this->json(['error' => 'Données invalides.'], 400);
+            $this->json(['error' => tr('Données invalides.')], 400);
         }
         return $donnees;
     }
@@ -60,11 +60,11 @@ class ControllerSysteme extends Controller
             !$plan['items'] ||
             !$plan['bodies']
         ) {
-            $this->json(['error' => 'Données invalides.'], 400);
+            $this->json(['error' => tr('Données invalides.')], 400);
         }
         $modele = new ModelSysteme();
         if ($version === 0 && $modele->compter($id) >= ModelSysteme::MAXIMUM) {
-            $this->json(['error' => 'maximum de ' . ModelSysteme::MAXIMUM . ' systèmes atteint'], 422);
+            $this->json(['error' => tr('maximum de {n} systèmes atteint', ['n' => ModelSysteme::MAXIMUM])], 422);
         }
         $nouvelle = $modele->enregistrer(
             $id,

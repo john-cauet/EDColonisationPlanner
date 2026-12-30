@@ -867,12 +867,12 @@ td button {
     grid-column: 1/-1;
   }
   .bo > .e1::before {
-    content: 'Port colonie ici';
+    content: attr(data-titre);
     font-size: 14px;
     color: var(--mut);
   }
   .bo > .e2::before {
-    content: 'Bonus des liens forts';
+    content: attr(data-titre);
     font-size: 14px;
     color: var(--mut);
   }
@@ -1005,6 +1005,19 @@ textarea {
 .marque {
   font: 700 18px/1 Saira, Inter, sans-serif;
 }
+.langues {
+  display: flex;
+  font-size: 14px;
+}
+.langues a {
+  min-width: 36px;
+  justify-content: center;
+  color: var(--mut);
+}
+.langues a[aria-current] {
+  color: inherit;
+  font-weight: 700;
+}
 #synchro {
   margin-left: auto;
   color: var(--mut);
@@ -1058,9 +1071,16 @@ main.etroit h2 {
   margin-right: 14px;
 }
 
-/* Téléphone : le nom du site seul sur la première ligne */
+/* Téléphone : le nom du site et les langues sur la première ligne */
 @media (max-width: 520px) {
   .marque {
+    order: -2;
+    margin-right: auto;
+  }
+  .langues {
+    order: -1;
+  }
+  #synchro {
     flex-basis: 100%;
   }
   .barre a:not(.marque) {

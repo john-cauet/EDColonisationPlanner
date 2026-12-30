@@ -4,7 +4,7 @@ let RN = null,
   SUP = null,
   ATT = [];
 function drawList() {
-  const l = Object.values(LIB).sort((a, b) => titre(a).localeCompare(titre(b), 'fr'));
+  const l = Object.values(LIB).sort((a, b) => titre(a).localeCompare(titre(b), LANGUE));
   $('lst').innerHTML = l
     .map(s => {
       const done = s.items.filter(x => x.st !== 'plan').length,
@@ -19,19 +19,33 @@ function drawList() {
             RN === s.name
               ? /* HTML */ `
                   <form data-f="nom">
-                    <input id="rnV" value="${esc(titre(s))}" maxlength="80" aria-label="Nouveau nom" />
-                    <button class="go">Valider</button>
-                    <button type="button" data-a="non">Annuler</button>
+                    <input
+                      id="rnV"
+                      value="${esc(titre(s))}"
+                      maxlength="80"
+                      aria-label="${tr('Nouveau nom')}"
+                    />
+                    <button class="go">${tr('Valider')}</button>
+                    <button type="button" data-a="non">${tr('Fermer')}</button>
                   </form>
                 `
               : /* HTML */ `
                   <div>
                     <strong>${esc(titre(s))}</strong>
-                    ${s.label ? `<small class="mut">Nom en jeu : ${n}</small>` : ''}
+                    ${s.label ? `<small class="mut">${tr('Nom en jeu : {nom}', { nom: n })}</small>` : ''}
                     <small class="mut">
-                      ${ici ? 'Ouvert en ce moment. ' : ''}${done} construite${done > 1 ? 's' : ''}, ${plan}
-                      prévue${plan > 1 ? 's' : ''}, score final
-                      ${nf(z.score, 0)}${s.at ? ', modifié le ' + new Date(s.at).toLocaleDateString('fr-FR') : ''}
+                      ${ici ? tr('Ouvert en ce moment.') : ''}
+                      ${[
+                        trn(done, '{n} construite', '{n} construites'),
+                        trn(plan, '{n} prévue', '{n} prévues'),
+                        tr('score final {n}', { n: nf(z.score, 0) }),
+                        s.at &&
+                          tr('modifié le {date}', {
+                            date: new Date(s.at).toLocaleDateString(LANGUE, { dateStyle: 'medium' }),
+                          }),
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                     </small>
                     <small>${q ? sysTxt(q) : ''}</small>
                   </div>
@@ -41,11 +55,16 @@ function drawList() {
             ${
               SUP === s.name
                 ? /* HTML */ `
-                    <span>Supprimer pour de bon ?</span>
-                    <button data-a="oui" class="go">Supprimer</button>
-                    <button data-a="non">Garder</button>
+                    <span>${tr('Supprimer pour de bon ?')}</span>
+                    <button data-a="oui" class="go">${tr('Supprimer')}</button>
+                    <button data-a="non">${tr('Garder')}</button>
                   `
-                : `${ici ? '' : '<button data-a="ouvrir" class="go">Ouvrir</button>'}<button data-a="nom">Renommer</button><button data-a="exp">Exporter</button><button data-a="sup">Supprimer</button>`
+                : /* HTML */ `
+                    ${ici ? '' : `<button data-a="ouvrir" class="go">${tr('Ouvrir')}</button>`}
+                    <button data-a="nom">${tr('Renommer')}</button>
+                    <button data-a="exp">${tr('Exporter')}</button>
+                    <button data-a="sup">${tr('Supprimer')}</button>
+                  `
             }
           </div>
         </div>
@@ -68,7 +87,7 @@ const exporter = async l => {
   const jour = new Date().toLocaleDateString('sv-SE'),
     nom =
       (l.length > 1
-        ? 'mes-systemes-' + jour
+        ? tr('mes-systemes') + '-' + jour
         : titre(l[0])
             .normalize('NFD')
             .replace(/[^\w -]/g, '')
@@ -83,9 +102,13 @@ const exporter = async l => {
         1,
       ),
     );
-    dit(l.length > 1 ? `${l.length} systèmes exportés dans ${nom}.` : `${titre(l[0])} exporté dans ${nom}.`);
+    dit(
+      l.length > 1
+        ? tr('{n} systèmes exportés dans {fichier}.', { n: l.length, fichier: nom })
+        : tr('{nom} exporté dans {fichier}.', { nom: titre(l[0]), fichier: nom }),
+    );
   } catch (e) {
-    dit('Export non terminé : ' + (e.message || 'annulé') + '.');
+    dit(tr('Export non terminé : {erreur}.', { erreur: e.message }));
   }
 };
 // Reçoit un export : ajoute les nouveaux, demande quoi faire de ceux qui existent déjà
@@ -94,7 +117,7 @@ function recevoir(j) {
       .filter(ok)
       .map(x => clean({ ...x, at: Date.now(), v: 0, envoye: 0 })),
     tot = Array.isArray(j.systems) ? j.systems.length : 1;
-  if (!l.length) throw Error('Ce fichier ne contient aucun système valide.');
+  if (!l.length) throw Error(tr('Ce fichier ne contient aucun système valide.'));
   const neufs = l.filter(s => !LIB[s.name]);
   neufs.forEach(s => (LIB[s.name] = s));
   const diff = l.filter(
@@ -116,10 +139,9 @@ function recevoir(j) {
   demander();
   dit(
     [
-      neufs.length && `${neufs.length} système${neufs.length > 1 ? 's ajoutés' : ' ajouté'}`,
-      pareil > 0 && `${pareil} déjà à jour`,
-      tot > l.length &&
-        `${tot - l.length} illisible${tot - l.length > 1 ? 's' : ''}, ignoré${tot - l.length > 1 ? 's' : ''}`,
+      neufs.length && trn(neufs.length, '{n} système ajouté', '{n} systèmes ajoutés'),
+      pareil > 0 && tr('{n} déjà à jour', { n: pareil }),
+      tot > l.length && trn(tot - l.length, '{n} illisible, ignoré', '{n} illisibles, ignorés'),
     ]
       .filter(Boolean)
       .join(', ')
@@ -133,15 +155,14 @@ function demander() {
         <div class="step">
           <p>
             <strong>
-              ${ATT.length > 1 ? ATT.length + ' systèmes existent' : 'Ce système existe'} déjà, avec un plan
-              différent :
+              ${trn(ATT.length, 'Ce système existe déjà, avec un plan différent :', '{n} systèmes existent déjà, avec un plan différent :')}
             </strong>
             ${ATT.map(s => esc(titre(s))).join(', ')}.
           </p>
           <div class="row">
-            <button data-k="r" class="go">Remplacer par le fichier</button>
-            <button data-k="2">Garder les deux</button>
-            <button data-k="m">Garder les miens</button>
+            <button data-k="r" class="go">${tr('Remplacer par le fichier')}</button>
+            <button data-k="2">${tr('Garder les deux')}</button>
+            <button data-k="m">${tr('Garder les miens')}</button>
           </div>
         </div>
       `
@@ -178,8 +199,10 @@ $('lAsk').onclick = e => {
   draw();
   dit(
     k === 'm'
-      ? 'Tes versions ont été gardées.'
-      : `${n} système${n > 1 ? 's' : ''} ${k === 'r' ? 'remplacé' : 'ajouté'}${n > 1 ? 's' : ''}.`,
+      ? tr('Tes versions ont été gardées.')
+      : (k === 'r'
+          ? trn(n, '{n} système remplacé', '{n} systèmes remplacés')
+          : trn(n, '{n} système ajouté', '{n} systèmes ajoutés')) + '.',
   );
 };
 $('lNew').onclick = () => show('charger');
@@ -196,7 +219,7 @@ $('lFile').onchange = async e => {
         if (tab === 'liste') dit($('ioMsg').textContent);
       }
     } catch (x) {
-      dit(`${f.name} : ${x instanceof SyntaxError ? 'fichier illisible' : x.message}`);
+      dit(`${f.name} : ${x instanceof SyntaxError ? tr('fichier illisible') : x.message}`);
     }
   e.target.value = '';
 };
@@ -236,7 +259,7 @@ $('lst').onclick = e => {
     }
     save();
     draw();
-    dit(`${t} supprimé.`);
+    dit(tr('{nom} supprimé.', { nom: t }));
   }
 };
 $('lst').onsubmit = e => {

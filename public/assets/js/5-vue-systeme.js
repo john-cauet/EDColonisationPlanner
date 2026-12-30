@@ -68,9 +68,9 @@ function drawMap(E, u) {
         data-id="${x.id}"
         aria-pressed="${!!on}"
       >
-        <b>${t.fr}</b>
+        <b>${t.nom}</b>
         <small class="mut">
-          ${x.nm ? esc(x.nm) + ', ' : ''}${i ? 'n° ' + (i + 1) : 'port principal'}${x.st === 'wip' ? ', en chantier' : x.st === 'done' ? ', construit' : ''}
+          ${x.nm ? esc(x.nm) + ', ' : ''}${i ? tr('n° {n}', { n: i + 1 }) : tr('port principal')}${x.st === 'wip' ? ', ' + tr('en chantier') : x.st === 'done' ? ', ' + tr('construit') : ''}
         </small>
       </button>
     `;
@@ -94,7 +94,7 @@ function drawMap(E, u) {
                     class="t1 vide${SEL && SEL.b === i && SEL.k === k && !q ? ' on' : ''}"
                     data-b="${i}"
                     data-k="${k}"
-                    aria-label="Ajouter ${k === 'o' ? 'en orbite de' : 'au sol de'} ${esc(bname(i))}"
+                    aria-label="${tr(k === 'o' ? 'Ajouter en orbite : {nom}' : 'Ajouter au sol : {nom}', { nom: esc(bname(i)) })}"
                   >
                     +
                   </button>
@@ -115,8 +115,8 @@ function drawMap(E, u) {
       return /* HTML */ `
         <div class="edit">
           <div>
-            <strong>${t.fr}</strong>
-            <span class="mut">${t.en}</span>
+            <strong>${t.nom}</strong>
+            <span class="mut">${t.en === t.nom ? '' : t.en}</span>
             <p class="petit">
               ${STATS.filter(([k]) => t[k])
                 .map(([k, l]) => l + ' ' + sg(t[k]))
@@ -126,19 +126,19 @@ function drawMap(E, u) {
           </div>
           <div class="row">
             <label>
-              État
+              ${tr('État')}
               <select id="mSt">
                 ${[
-                  ['done', 'Construit'],
-                  ['wip', 'En chantier'],
-                  ['plan', 'Prévu'],
+                  ['done', tr('Construit')],
+                  ['wip', tr('En chantier')],
+                  ['plan', tr('Prévu')],
                 ]
                   .map(([k, l]) => `<option value="${k}"${x.st === k ? ' selected' : ''}>${l}</option>`)
                   .join('')}
               </select>
             </label>
-            ${j ? '<button id="mRm">Retirer</button>' : ''}
-            <button id="mX">Fermer</button>
+            ${j ? `<button id="mRm">${tr('Retirer')}</button>` : ''}
+            <button id="mX">${tr('Fermer')}</button>
           </div>
         </div>
       `;
@@ -149,16 +149,16 @@ function drawMap(E, u) {
     return o
       ? /* HTML */ `
           <div class="edit">
-            ${b.k === 'ac' ? '<p class="petit">Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.</p>' : ''}
+            ${b.k === 'ac' ? `<p class="petit">${tr('Sur une ceinture, le jeu n’autorise qu’une base d’astéroïde.')}</p>` : ''}
             <div class="row">
               <label class="large-240">
-                Ajouter ${SEL.k === 'o' ? 'en orbite' : 'au sol'}
+                ${SEL.k === 'o' ? tr('Ajouter en orbite') : tr('Ajouter au sol')}
                 <select id="mT">
                   ${o}
                 </select>
               </label>
-              <button class="go" id="mAdd">Ajouter</button>
-              <button id="mX">Fermer</button>
+              <button class="go" id="mAdd">${tr('Ajouter')}</button>
+              <button id="mX">${tr('Fermer')}</button>
             </div>
           </div>
         `
@@ -169,7 +169,7 @@ function drawMap(E, u) {
     L.map(([i, d]) => {
       const b = S.bodies[i],
         z = SIZE[b.k] || (d > 1 ? 22 : 30),
-        w = [box(b, i, 'o', 'Orbite'), box(b, i, 'g', 'Au sol')].join('');
+        w = [box(b, i, 'o', tr('Orbite')), box(b, i, 'g', tr('Au sol'))].join('');
       return /* HTML */ `
         <div class="bd1" style="--d:${d}">
           <div class="who">
@@ -182,15 +182,15 @@ function drawMap(E, u) {
               <small>${BODY[b.k]}${b.ls ? ', ' + nf(b.ls, 0) + ' ls' : ''}</small>
             </span>
           </div>
-          <div>${w || '<small class="mut">Aucun emplacement</small>'}</div>
+          <div>${w || `<small class="mut">${tr('Aucun emplacement')}</small>`}</div>
           ${ed(i)}
         </div>
       `;
-    }).join('') || '<p>Aucune structure pour le moment.</p>';
+    }).join('') || `<p>${tr('Aucune structure pour le moment.')}</p>`;
   const used = [...new Set(LS.map(fill).filter(Boolean))];
   $('vLeg').innerHTML =
     used.map(k => `<span><i class="sw" style="background:${ECOL[k][0]}"></i>${ECO[k]}</span>`).join('') +
-    '<span class="mut">Bord pointillé : prévu. Touche une structure pour la voir, ou un « + » pour construire.</span>';
+    `<span class="mut">${tr('Bord pointillé : prévu. Touche une structure pour la voir, ou un « + » pour construire.')}</span>`;
 }
 $('vOnly').onchange = e => {
   vOnly = e.target.checked;

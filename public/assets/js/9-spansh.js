@@ -6,13 +6,13 @@ const api = async q => {
   try {
     j = JSON.parse((await r.text()).replace(/"id64":\s*(\d{16,})/g, '"id64":"$1"'));
   } catch {
-    throw Error('Le serveur a renvoyé une réponse illisible.');
+    throw Error(tr('Le serveur a renvoyé une réponse illisible.'));
   }
   if (j.error) throw Error(j.error);
   return j;
 };
 const getDump = async id => {
-  $('ioMsg').textContent = 'Téléchargement depuis Spansh…';
+  $('ioMsg').textContent = tr('Téléchargement depuis Spansh…');
   try {
     load(JSON.stringify(await api('id=' + id)));
   } catch (e) {
@@ -26,7 +26,7 @@ $('hits').onclick = e => {
 $('dgo').onclick = async () => {
   const q = $('dq').value.trim();
   if (!q) return;
-  $('ioMsg').textContent = 'Recherche…';
+  $('ioMsg').textContent = tr('Recherche…');
   $('hits').innerHTML = '';
   try {
     const l = ((await api('q=' + encodeURIComponent(q))).min_max || []).filter(x => /^\d+$/.test(x.id64)),
@@ -47,10 +47,10 @@ $('copy').onclick = async () => {
   const t = JSON.stringify({ app: 'colonisation', plan: S });
   try {
     await navigator.clipboard.writeText(t);
-    $('ioMsg').textContent = 'Plan copié.';
+    $('ioMsg').textContent = tr('Plan copié.');
   } catch {
     $('paste').value = t;
     $('paste').select();
-    $('ioMsg').textContent = 'Copie ce texte.';
+    $('ioMsg').textContent = tr('Copie ce texte.');
   }
 };

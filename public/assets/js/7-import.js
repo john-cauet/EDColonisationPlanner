@@ -16,7 +16,7 @@ const open = (s, msg) => {
 function hits(l) {
   $('hits').innerHTML = l.length
     ? /* HTML */ `
-        <h3>Quel système ?</h3>
+        <h3>${tr('Quel système ?')}</h3>
         ${l
           .slice(0, 12)
           .map(
@@ -28,9 +28,9 @@ function hits(l) {
           )
           .join(
             '',
-          )}${direct ? '' : '<p>Ouvre le bon système, copie toute la page, puis colle-la ci-dessous.</p>'}
+          )}${direct ? '' : `<p>${tr('Ouvre le bon système, copie toute la page, puis colle-la ci-dessous.')}</p>`}
       `
-    : '<p>Aucun système trouvé avec ce nom.</p>';
+    : `<p>${tr('Aucun système trouvé avec ce nom.')}</p>`;
 }
 // Reprend le plan existant sur les nouvelles données, si tous ses corps existent encore
 function keepPlan(old, neu) {
@@ -58,9 +58,9 @@ function showFound(l) {
   F = l;
   $('found').innerHTML = l.length
     ? /* HTML */ `
-        <h3>Structures connues de Spansh</h3>
+        <h3>${tr('Structures connues de Spansh')}</h3>
         <p class="marge-8">
-          Spansh ne donne pas le type exact. Vérifie chaque ligne, et coche le port principal.
+          ${tr('Spansh ne donne pas le type exact. Vérifie chaque ligne, et coche le port principal.')}
         </p>
         ${l
           .map(
@@ -70,19 +70,19 @@ function showFound(l) {
                   <strong>${esc(s.nm)}</strong>
                   <span class="eco">${esc(bname(s.b))}, ${esc(s.info)}</span>
                 </span>
-                <select id="fs${i}" aria-label="Type de ${esc(s.nm)}">
-                  <option value="">Ignorer</option>
+                <select id="fs${i}" aria-label="${tr('Type de {nom}', { nom: esc(s.nm) })}">
+                  <option value="">${tr('Ignorer')}</option>
                   ${optT(s.t, t => fits(t, S.bodies[s.b]))}
                 </select>
                 <label class="chk">
                   <input type="radio" name="prim" id="fp${i}" value="${i}" />
-                  <span class="petit">Principal</span>
+                  <span class="petit">${tr('Principal')}</span>
                 </label>
               </div>
             `,
           )
           .join('')}
-        <button class="go haut-12" id="fAdd">Ajouter comme construites</button>
+        <button class="go haut-12" id="fAdd">${tr('Ajouter comme construites')}</button>
       `
     : '';
   if (l.length)
@@ -92,13 +92,14 @@ function showFound(l) {
         mk = i => ({ id: newId(), t: $('fs' + i).value, b: F[i].b, st: 'done', nm: F[i].nm }),
         all = F.map((_, i) => i).filter(i => $('fs' + i).value);
       if (pi < 0 || !all.includes(pi) || !(BY[$('fs' + pi).value].orb && isDock(BY[$('fs' + pi).value]))) {
-        $('ioMsg').textContent =
-          'Coche le port principal et donne-lui un type d’avant-poste ou de station en orbite.';
+        $('ioMsg').textContent = tr(
+          'Coche le port principal et donne-lui un type d’avant-poste ou de station en orbite.',
+        );
         return;
       }
       edit(() => (S.items = [mk(pi), ...all.filter(i => i !== pi).map(mk)]));
       $('found').innerHTML = '';
-      $('ioMsg').textContent = `${all.length} structures ajoutées.`;
+      $('ioMsg').textContent = trn(all.length, '{n} structure ajoutée.', '{n} structures ajoutées.');
       show('vue');
     };
 }
@@ -109,7 +110,7 @@ function load(txt) {
     if (id) {
       const n = id[1] || id[2];
       if (direct) getDump(n);
-      else hits([{ id64: n, name: 'Système ' + n }]);
+      else hits([{ id64: n, name: tr('Système {nom}', { nom: n }) }]);
       $('ioMsg').textContent = '';
       return;
     }
@@ -130,8 +131,11 @@ function load(txt) {
       open(
         r.state,
         () =>
-          `${S.name} : ${S.bodies.length} corps et ${S.items.length} structures importés.` +
-          (r.skipped.length ? ' Ignorées : ' + r.skipped.join(', ') : ''),
+          tr('{nom} : {corps} corps et {n} structures importés.', {
+            nom: S.name,
+            corps: S.bodies.length,
+            n: S.items.length,
+          }) + (r.skipped.length ? ' ' + tr('Ignorées : {liste}', { liste: r.skipped.join(', ') }) : ''),
       );
       showFound([]);
     } else {
@@ -145,16 +149,19 @@ function load(txt) {
         if (S === old || S.name === old.name) S = null;
         oublier(old.name);
       }
-      open(
-        r.state,
-        () =>
-          `${S.name} chargé : ${S.bodies.length} corps.` +
-          (had ? ' Ton plan et tes emplacements ont été gardés.' : '') +
-          (r.reserveKnown ? '' : ' Réserves inconnues, considérées comme vierges.') +
-          (r.unk.length
-            ? ` Signaux biologiques et géologiques non relevés sur ${r.unk.length > 8 ? r.unk.length + ' corps' : ': ' + r.unk.join(', ')}.`
-            : '') +
-          ' Vérifie les emplacements orbitaux dans l’onglet Planètes.',
+      open(r.state, () =>
+        [
+          tr('{nom} chargé : {n} corps.', { nom: S.name, n: S.bodies.length }),
+          had && tr('Ton plan et tes emplacements ont été gardés.'),
+          !r.reserveKnown && tr('Réserves inconnues, considérées comme vierges.'),
+          r.unk.length &&
+            tr('Signaux biologiques et géologiques non relevés : {liste}.', {
+              liste: r.unk.length > 8 ? tr('{n} corps', { n: r.unk.length }) : r.unk.join(', '),
+            }),
+          tr('Vérifie les emplacements orbitaux dans l’onglet Planètes.'),
+        ]
+          .filter(Boolean)
+          .join(' '),
       );
       showFound(had ? [] : r.found);
     }
@@ -162,7 +169,9 @@ function load(txt) {
   } catch (e) {
     $('ioMsg').textContent =
       e instanceof SyntaxError
-        ? 'Texte incomplet ou illisible. Recopie toute la page, ou enregistre-la (Ctrl+S) et choisis le fichier.'
+        ? tr(
+            'Texte incomplet ou illisible. Recopie toute la page, ou enregistre-la (Ctrl+S) et choisis le fichier.',
+          )
         : e.message;
   }
 }

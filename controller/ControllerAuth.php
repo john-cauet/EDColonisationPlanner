@@ -11,11 +11,9 @@ class ControllerAuth extends Controller
     public static function erreurMotDePasse(string $mdp, string $confirmation): string
     {
         return match (true) {
-            mb_strlen($mdp) < self::MDP_MINIMUM => 'Le mot de passe doit faire au moins ' .
-                self::MDP_MINIMUM .
-                ' caractères.',
-            strlen($mdp) > self::MDP_MAXIMUM => 'Le mot de passe est trop long.',
-            $mdp !== $confirmation => 'Les deux mots de passe sont différents.',
+            mb_strlen($mdp) < self::MDP_MINIMUM => tr('Le mot de passe doit faire au moins {n} caractères.', ['n' => self::MDP_MINIMUM]),
+            strlen($mdp) > self::MDP_MAXIMUM => tr('Le mot de passe est trop long.'),
+            $mdp !== $confirmation => tr('Les deux mots de passe sont différents.'),
             default => '',
         };
     }
@@ -40,7 +38,7 @@ class ControllerAuth extends Controller
         $essais = new ModelEssai();
         $qui = $this->ip() . '|' . $email;
         if ($essais->trop('connexion', $qui, 5, 15) || $essais->trop('connexion-ip', $this->ip(), 30, 15)) {
-            return 'Trop d’essais. Attends 15 minutes, ou utilise « Mot de passe oublié ».';
+            return tr('Trop d’essais. Attends 15 minutes, ou utilise « Mot de passe oublié ».');
         }
         $utilisateur = (new ModelUtilisateur())->parEmail($email);
         // On vérifie toujours un mot de passe, même si l'email n'existe pas : le temps de réponse ne révèle rien.
@@ -49,7 +47,7 @@ class ControllerAuth extends Controller
         if (!$utilisateur || !$bon) {
             $essais->noter('connexion', $qui);
             $essais->noter('connexion-ip', $this->ip());
-            return 'Email ou mot de passe incorrect.';
+            return tr('Email ou mot de passe incorrect.');
         }
         $essais->effacer('connexion', $qui);
         $this->ouvrirSession($utilisateur);
@@ -75,10 +73,10 @@ class ControllerAuth extends Controller
     {
         $essais = new ModelEssai();
         if ($essais->trop('inscription', $this->ip(), 10, 60)) {
-            return 'Trop d’inscriptions depuis cette connexion. Réessaie dans une heure.';
+            return tr('Trop d’inscriptions depuis cette connexion. Réessaie dans une heure.');
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
-            return 'Cette adresse email n’est pas valide.';
+            return tr('Cette adresse email n’est pas valide.');
         }
         if ($erreur = self::erreurMotDePasse($mdp, $confirmation)) {
             return $erreur;
@@ -87,7 +85,7 @@ class ControllerAuth extends Controller
         $modele = new ModelUtilisateur();
         $id = $modele->creer($email, $mdp);
         if ($id === null) {
-            return 'Un compte existe déjà avec cet email.';
+            return tr('Un compte existe déjà avec cet email.');
         }
         $this->ouvrirSession($modele->parId($id));
         $this->rediriger('');
@@ -107,7 +105,7 @@ class ControllerAuth extends Controller
             $this->verifierCsrf();
             $this->envoyerLien(normaliserEmail($this->champ('email')));
             // Même réponse dans tous les cas : on ne dit pas si l'email existe.
-            $message = 'Si un compte existe avec cet email, un lien vient d’être envoyé. Il est valable une heure.';
+            $message = tr('Si un compte existe avec cet email, un lien vient d’être envoyé. Il est valable une heure.');
         }
         $this->afficher(new ViewAuth('oublie', '', '', $message));
     }
@@ -125,8 +123,15 @@ class ControllerAuth extends Controller
             $lien = SITE_URL . url('reinitialiser') . '?jeton=' . $modele->creerJeton($utilisateur['id_utilisateur']);
             envoyerMail(
                 $email,
-                'Nouveau mot de passe pour ' . SITE_NOM,
-                "Bonjour,\n\nPour choisir un nouveau mot de passe, ouvre ce lien dans l'heure :\n$lien\n\nSi tu n'as rien demandé, ignore ce message : ton mot de passe ne change pas.",
+                tr('Nouveau mot de passe pour {site}', ['site' => SITE_NOM]),
+                implode("
+
+", [
+                    tr('Bonjour,'),
+                    tr('Pour choisir un nouveau mot de passe, ouvre ce lien dans l’heure :') . "
+" . $lien,
+                    tr('Si tu n’as rien demandé, ignore ce message : ton mot de passe ne change pas.'),
+                ]),
             );
         }
     }
@@ -137,7 +142,7 @@ class ControllerAuth extends Controller
         $modele = new ModelUtilisateur();
         $id = is_string($jeton) ? $modele->idParJeton($jeton) : null;
         if ($id === null) {
-            flash('Ce lien n’est plus valable. Demandes-en un nouveau.');
+            flash(tr('Ce lien n’est plus valable. Demandes-en un nouveau.'));
             $this->rediriger('mot-de-passe-oublie');
         }
         $erreur = '';
@@ -148,7 +153,7 @@ class ControllerAuth extends Controller
             if ($erreur === '') {
                 $modele->changerMotDePasse($id, $mdp);
                 $this->ouvrirSession($modele->parId($id));
-                flash('Ton mot de passe a été changé.');
+                flash(tr('Ton mot de passe a été changé.'));
                 $this->rediriger('compte');
             }
         }

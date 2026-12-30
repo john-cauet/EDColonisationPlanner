@@ -13,32 +13,33 @@ const ECO = {
 };
 const ECO_KEY = Object.fromEntries(Object.entries(ECO).map(([k, v]) => [v, k]));
 TYPES.forEach(t => (t.ek = t.eco === 'Colonie' ? 'colony' : ECO_KEY[t.eco] || 'none'));
+for (const k in ECO) ECO[k] = tr(ECO[k]); // traduits seulement maintenant : ECO_KEY a besoin des noms français
 const BODY = {
-  st: 'Étoile',
-  bh: 'Trou noir',
-  ns: 'Étoile à neutrons',
-  wd: 'Naine blanche',
-  ac: 'Ceinture d’astéroïdes',
-  elw: 'Monde semblable à la Terre',
-  ww: 'Monde aquatique',
-  aw: 'Monde à ammoniac',
-  gg: 'Géante gazeuse',
-  wg: 'Géante aquatique',
-  hmc: 'Monde riche en métaux lourds',
-  mrb: 'Corps riche en métaux',
-  rb: 'Corps rocheux',
-  ri: 'Corps rocheux et glacé',
-  ib: 'Corps glacé',
-  un: 'Type inconnu',
+  st: tr('Étoile'),
+  bh: tr('Trou noir'),
+  ns: tr('Étoile à neutrons'),
+  wd: tr('Naine blanche'),
+  ac: tr('Ceinture d’astéroïdes'),
+  elw: tr('Monde semblable à la Terre'),
+  ww: tr('Monde aquatique'),
+  aw: tr('Monde à ammoniac'),
+  gg: tr('Géante gazeuse'),
+  wg: tr('Géante aquatique'),
+  hmc: tr('Monde riche en métaux lourds'),
+  mrb: tr('Corps riche en métaux'),
+  rb: tr('Corps rocheux'),
+  ri: tr('Corps rocheux et glacé'),
+  ib: tr('Corps glacé'),
+  un: tr('Type inconnu'),
 };
 const FEAT = {
-  bio: 'Signaux biologiques',
-  geo: 'Signaux géologiques',
-  vol: 'Volcanisme',
-  ring: 'Anneaux',
-  terra: 'Terraformable',
-  tl: 'Verrouillé face à l’étoile',
-  belt: 'Ceinture d’astéroïdes',
+  bio: tr('Signaux biologiques'),
+  geo: tr('Signaux géologiques'),
+  vol: tr('Volcanisme'),
+  ring: tr('Anneaux'),
+  terra: tr('Terraformable'),
+  tl: tr('Verrouillé face à l’étoile'),
+  belt: tr('Ceinture d’astéroïdes'),
 };
 const isStar = k => ['st', 'bh', 'ns', 'wd'].includes(k);
 const BASE = {
@@ -119,28 +120,29 @@ function linkBoosts(S, b, e) {
   const L = [],
     rm = reserveMod(S),
     nice = ['aw', 'elw', 'ww'].includes(b.k),
-    res = () => rm && L.push([rm > 0 ? 'réserves riches' : 'réserves pauvres', rm]);
+    res = () => rm && L.push([rm > 0 ? tr('réserves riches') : tr('réserves pauvres'), rm]);
   if (e === 'agriculture') {
-    if (b.bio) L.push(['biologie', 0.4]);
-    if (b.k === 'elw') L.push(['monde terrestre', 0.8]);
-    if (b.k === 'ww') L.push(['monde aquatique', 0.4]);
-    if (b.k === 'ib' || b.tl) L.push([b.k === 'ib' ? 'corps glacé' : 'verrouillé face à l’étoile', -0.4]);
+    if (b.bio) L.push([tr('biologie'), 0.4]);
+    if (b.k === 'elw') L.push([tr('monde terrestre'), 0.8]);
+    if (b.k === 'ww') L.push([tr('monde aquatique'), 0.4]);
+    if (b.k === 'ib' || b.tl)
+      L.push([b.k === 'ib' ? tr('corps glacé') : tr('verrouillé face à l’étoile'), -0.4]);
   }
   if (e === 'extraction') {
     res();
-    if (b.vol) L.push(['volcanisme', 0.4]);
+    if (b.vol) L.push([tr('volcanisme'), 0.4]);
   }
   if (e === 'industrial' || e === 'refinery') res();
   if (e === 'hightech' || e === 'tourism') {
-    if (nice) L.push([BODY[b.k].toLowerCase(), 0.4]);
-    if (b.bio) L.push(['biologie', 0.4]);
-    if (b.geo) L.push(['géologie', 0.4]);
+    if (nice) L.push([minus(BODY[b.k]), 0.4]);
+    if (b.bio) L.push([tr('biologie'), 0.4]);
+    if (b.geo) L.push([tr('géologie'), 0.4]);
   }
   if (e === 'tourism')
     for (const [k, l] of [
-      ['ns', 'étoile à neutrons'],
-      ['bh', 'trou noir'],
-      ['wd', 'naine blanche'],
+      ['ns', tr('étoile à neutrons')],
+      ['bh', tr('trou noir')],
+      ['wd', tr('naine blanche')],
     ])
       if (hasKind(S, k)) L.push([l, 0.4]);
   return L;
@@ -237,19 +239,19 @@ const COMMS = ['aletheia', 'enodia'],
 const SERVICES = [
   {
     k: 'market',
-    l: 'Marché',
+    l: tr('Marché'),
     f: t =>
       ['dysnomia', 'prometheus'].includes(t.id) ? { link: COMMS, sys: ['bacchus', 'hedone', 'io'] } : true,
   },
   {
     k: 'yard',
-    l: 'Chantier naval',
+    l: tr('Chantier naval'),
     tech: true,
     f: t => (LARGE(t) ? true : t.orb ? null : { link: ['janus'], sys: ['alastor', 'eunostus'] }),
   },
   {
     k: 'outfit',
-    l: 'Équipement',
+    l: tr('Équipement'),
     tech: true,
     f: t =>
       LARGE(t) || ['nemesis', 'bia'].includes(t.id)
@@ -258,19 +260,19 @@ const SERVICES = [
   },
   {
     k: 'carto',
-    l: 'Universal Cartographics',
+    l: tr('Universal Cartographics'),
     f: t => (t.tier === 3 || t.id === 'prometheus' ? true : { link: SAT, sys: ['astraeus', 'tellus_e'] }),
   },
   {
     k: 'vista',
-    l: 'Vista Genomics',
+    l: tr('Vista Genomics'),
     f: t =>
       t.tier === 3 ? true : t.tier === 2 || !t.orb ? { link: SAT, sys: ['asclepius', 'athena'] } : null,
   },
-  { k: 'black', l: 'Marché noir', f: t => (t.id === 'dysnomia' ? true : { link: ['apate'], sys: [] }) },
+  { k: 'black', l: tr('Marché noir'), f: t => (t.id === 'dysnomia' ? true : { link: ['apate'], sys: [] }) },
   {
     k: 'crew',
-    l: 'Salon des équipages',
+    l: tr('Salon des équipages'),
     f: t =>
       LARGE(t) || ['dysnomia', 'vesta', 'atropos'].includes(t.id) ? true : { link: [], sys: ['bacchus'] },
   },
@@ -301,13 +303,13 @@ const techReady = (items, adj) =>
 const UNLOCKS = {};
 {
   const ex = {
-    market: 'avant-postes pirates et scientifiques',
-    yard: 'ports au sol T1',
-    outfit: 'ports T1',
-    carto: 'ports T1 et T2',
-    vista: 'ports T2 et ports au sol T1',
-    black: 'tous les ports',
-    crew: 'ports T1',
+    market: tr('avant-postes pirates et scientifiques'),
+    yard: tr('ports au sol T1'),
+    outfit: tr('ports T1'),
+    carto: tr('ports T1 et T2'),
+    vista: tr('ports T2 et ports au sol T1'),
+    black: tr('tous les ports'),
+    crew: tr('ports T1'),
   };
   for (const s of SERVICES) {
     const R = TYPES.filter(isDock)
@@ -315,8 +317,8 @@ const UNLOCKS = {};
       .filter(r => r && r !== true);
     if (!R.length) continue;
     for (const [m, w] of [
-      ['sys', 'dans tout le système'],
-      ['link', 'par lien fort'],
+      ['sys', tr('dans tout le système')],
+      ['link', tr('par lien fort')],
     ])
       for (const id of new Set(R.flatMap(r => r[m])))
         (UNLOCKS[id] = UNLOCKS[id] || []).push(`${s.l} ${w} (${ex[s.k]})`);
@@ -403,22 +405,22 @@ const EN = {
     Service: 'service',
   },
   KIND = {
-    Settlement: 'Colonie',
-    Outpost: 'Avant-poste',
-    'Planetary Outpost': 'Avant-poste ou port au sol',
-    'Planetary Port': 'Port au sol',
-    'Coriolis Starport': 'Coriolis',
-    'Orbis Starport': 'Orbis',
-    'Ocellus Starport': 'Ocellus',
-    'Asteroid base': 'Base d’astéroïde',
-    'Dodec Starport': 'Dodécaèdre',
+    Settlement: tr('Colonie'),
+    Outpost: tr('Avant-poste'),
+    'Planetary Outpost': tr('Avant-poste ou port au sol'),
+    'Planetary Port': tr('Port au sol'),
+    'Coriolis Starport': tr('Coriolis'),
+    'Orbis Starport': tr('Orbis'),
+    'Ocellus Starport': tr('Ocellus'),
+    'Asteroid base': tr('Base d’astéroïde'),
+    'Dodec Starport': tr('Dodécaèdre'),
   };
 const describe = s =>
   [
-    KIND[s.type] || s.type || 'Type non précisé',
+    KIND[s.type] || s.type || tr('Type non précisé'),
     ...topEco(s.economies || {})
       .slice(0, 3)
-      .map(([k]) => (k === 'Colony' ? 'Colonie' : ECO[EN[k]] || k)),
+      .map(([k]) => (k === 'Colony' ? tr('Colonie') : ECO[EN[k]] || k)),
   ].join(', ');
 function guessStation(s) {
   const t = String(s.type || ''),
@@ -443,7 +445,7 @@ function guessStation(s) {
 function importSpansh(j) {
   const y = j && (j.system || j);
   if (!y || !Array.isArray(y.bodies) || !y.bodies.some(b => 'bodyId' in b))
-    throw Error('Ce ne sont pas les données détaillées d’un système Spansh.');
+    throw Error(tr('Ce ne sont pas les données détaillées d’un système Spansh.'));
   const sys = String(y.name || 'Système'),
     par = b => (b.parents || []).map(p => +Object.values(p)[0]);
   const L = y.bodies.map(b => ({
@@ -537,7 +539,7 @@ function importSpansh(j) {
 // Raven Colonial : même format que l'export, avec les caractéristiques des corps
 function importRavenFull(j) {
   if (!j || !Array.isArray(j.sites) || !Array.isArray(j.bodies))
-    throw Error('Ce fichier n’est pas un export Raven Colonial.');
+    throw Error(tr('Ce fichier n’est pas un export Raven Colonial.'));
   const sys = String(j.name || 'Système'),
     L = j.bodies.map(b => ({
       raw: b,

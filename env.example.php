@@ -6,7 +6,7 @@ const SITE_URL = 'http://localhost:8000'; // début de l'adresse : https + domai
 const BASE_URL = '/';                    // '/' à la racine, ou '/colonisation/' dans un sous-dossier
 
 const DB_HOST = '127.0.0.1';
-const DB_NAME = 'kaitostool_colonisation';
+const DB_NAME = 'colonisation';
 const DB_USER = 'root';
 const DB_PASSWORD = '';
 
