@@ -659,8 +659,10 @@ function anneal(M, x0, runs) {
   const top =
       Math.max(...M.use.map((z, i) => Math.abs(z.v) + K.reduce((a, c) => a + c.w * Math.abs(c.co[i]), 0))) ||
       1,
-    w = M.rhs.map((_, c) => (c < 4 ? top * 1.5 : (top / Math.max(1, ...M.A[c].map(Math.abs))) * 1.5));
+    w = M.rhs.map((_, c) => (c < 5 ? top * 1.5 : (top / Math.max(1, ...M.A[c].map(Math.abs))) * 1.5));
   const byslot = [0, 1].map(o => M.use.map((z, i) => i).filter(i => +M.use[i].t.orb === o));
+  // sans aucun emplacement au sol (ou en orbite), une des deux listes est vide : on ne pioche pas dedans
+  const pleines = byslot.filter(l => l.length);
   let best = null;
   for (let run = 0; run < runs; run++) {
     const x = x0.slice(),
@@ -694,7 +696,7 @@ function anneal(M, x0, runs) {
         return i;
       }; // retire un type vraiment présent
       if (u < 0.12) mv.push([all, 1]);
-      else if (u < 0.22) mv.push([gone(byslot[+(rnd() < 0.5)]), -1]);
+      else if (u < 0.22) mv.push([gone(pick(pleines)), -1]);
       else {
         const q = u < 0.65 ? 1 : u < 0.88 ? 2 : 3;
         for (let z = 0; z < q; z++) {
