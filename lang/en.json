@@ -439,7 +439,6 @@
   "Cette page n’existe pas.": "This page doesn’t exist.",
   "Retour à l’outil": "Back to the tool",
   "Page introuvable": "Page not found",
-  "{site} : planificateur pour Elite Dangerous": "{site}: planner for Elite Dangerous",
   "Planificateur de colonisation": "Colonisation planner",
   "Systèmes enregistrés": "Saved systems",
   "Charger un système": "Load a system",
@@ -510,7 +509,18 @@
   "Faire un don": "Donate",
   "Passer cette étape": "Skip this step",
   "Reprendre un système": "Continue with a system",
-  "Voir tous mes systèmes": "See all my systems",
   "Copie impossible ici. Utilise « Exporter ».": "Can’t copy here. Use “Export”.",
-  "Colonie au sol": "Settlement"
+  "Colonie au sol": "Settlement",
+  "Guide": "Guide",
+  "Mini guide": "Quick guide",
+  "Guide pour planifier la colonisation d’un système d’Elite Dangerous : étapes, points T2 et T3, liens forts et faibles.": "How to plan the colonisation of an Elite Dangerous system: steps, T2 and T3 points, strong and weak links.",
+  "{site} : planificateur de colonisation pour Elite Dangerous": "{site}: colonisation planner for Elite Dangerous",
+  "Tu n’as pas encore de système. Cherche son nom ci-dessus pour commencer.": "You don’t have any systems yet. Search for a name above to get started.",
+  "Ce que fait l’outil": "What the tool does",
+  "{site} est un planificateur gratuit de colonisation de systèmes pour Elite Dangerous. Il s’utilise dans le navigateur, sans compte obligatoire.": "{site} is a free system colonization planner for Elite Dangerous. It runs in your browser, and you don’t need an account.",
+  "Il calcule quoi construire et dans quel ordre, selon tes priorités : bonus, score, population ou économie.": "It works out what to build and in what order, based on your priorities: bonuses, score, population or economy.",
+  "Il suit les points T2 et T3 à chaque étape et signale celles qui sont bloquées.": "It tracks T2 and T3 points at every step and flags the ones that are blocked.",
+  "Il estime l’économie de chaque station, avec les bonus des planètes, les liens forts et les liens faibles.": "It estimates each station’s economy, including planet bonuses, strong links and weak links.",
+  "Il montre les services qui manquent, comme le chantier naval ou l’équipement, et comment les débloquer.": "It shows which services are missing, such as the shipyard or outfitting, and how to unlock them.",
+  "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "It loads a system’s planets from Spansh and imports Raven Colonial plans."
 }

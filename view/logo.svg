@@ -1,0 +1,9 @@
+<svg class="logo" viewBox="-1 -1 66 66" width="32" height="32" aria-hidden="true">
+  <g transform="rotate(-22 32 32)" fill="none" stroke-width="3.4" stroke-linecap="round">
+    <path d="M2.5 32A29.5 8.5 0 0 1 61.5 32" stroke="currentColor" />
+    <path d="M32 11A21 21 0 0 0 32 53Z" fill="#f5bd1f" />
+    <path d="M32 11A21 21 0 0 1 32 53Z" fill="#35b57a" />
+    <path d="M2.5 32A29.5 8.5 0 0 0 61.5 32" stroke="currentColor" />
+    <rect x="55" y="25.5" width="9" height="13" rx="2" fill="currentColor" />
+  </g>
+</svg>

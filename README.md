@@ -27,6 +27,13 @@ Avec `ENV = 'dev'`, les mails ne partent pas : ils sont écrits dans `storage/ma
 
 Ne mets jamais `env.php` sur GitHub (il est déjà dans `.gitignore`).
 
+## Se faire trouver
+
+- `/sitemap.xml` et `/robots.txt` sont créés par `ControllerAccueil.php` à partir de `SITE_URL`.
+- Le titre, la description et l'aperçu des liens partagés sont dans `view/View.php`. Image d'aperçu : `public/assets/partage.png`.
+- Logo : `view/logo.svg` (barre du haut) et `public/assets/icone.svg` (onglet du navigateur).
+- Mini guide : `view/textes/<langue>/guide.php`.
+
 ## Le bouton de don
 
 Mets l'adresse de ta page de dons dans `env.php` : `const DON_URL = 'https://ko-fi.com/tonpseudo';`

@@ -89,10 +89,17 @@ switch ($methode . ' ' . $chemin) {
     case 'POST compte':
         (new ControllerCompte())->compte();
         break;
+    case 'GET guide':
     case 'GET a-propos':
     case 'GET confidentialite':
     case 'GET mentions-legales':
         (new ControllerAccueil())->information($chemin);
+        break;
+    case 'GET robots.txt':
+        (new ControllerAccueil())->robots();
+        break;
+    case 'GET sitemap.xml':
+        (new ControllerAccueil())->planDuSite();
         break;
     case 'GET api/spansh':
         (new ControllerSpansh())->chercher();

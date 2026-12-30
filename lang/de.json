@@ -439,7 +439,6 @@
   "Cette page n’existe pas.": "Diese Seite gibt es nicht.",
   "Retour à l’outil": "Zurück zum Tool",
   "Page introuvable": "Seite nicht gefunden",
-  "{site} : planificateur pour Elite Dangerous": "{site}: Planer für Elite Dangerous",
   "Planificateur de colonisation": "Kolonisierungsplaner",
   "Systèmes enregistrés": "Gespeicherte Systeme",
   "Charger un système": "System laden",
@@ -510,7 +509,18 @@
   "Faire un don": "Spenden",
   "Passer cette étape": "Diesen Schritt überspringen",
   "Reprendre un système": "Mit einem System weitermachen",
-  "Voir tous mes systèmes": "Alle meine Systeme anzeigen",
   "Copie impossible ici. Utilise « Exporter ».": "Kopieren ist hier nicht möglich. Nutze „Exportieren“.",
-  "Colonie au sol": "Siedlung"
+  "Colonie au sol": "Siedlung",
+  "Guide": "Anleitung",
+  "Mini guide": "Kurzanleitung",
+  "Guide pour planifier la colonisation d’un système d’Elite Dangerous : étapes, points T2 et T3, liens forts et faibles.": "So planst du die Kolonisierung eines Systems in Elite Dangerous: Schritte, T2- und T3-Punkte, starke und schwache Verbindungen.",
+  "{site} : planificateur de colonisation pour Elite Dangerous": "{site}: Kolonisierungsplaner für Elite Dangerous",
+  "Tu n’as pas encore de système. Cherche son nom ci-dessus pour commencer.": "Du hast noch kein System. Suche oben nach einem Namen, um zu beginnen.",
+  "Ce que fait l’outil": "Was das Tool kann",
+  "{site} est un planificateur gratuit de colonisation de systèmes pour Elite Dangerous. Il s’utilise dans le navigateur, sans compte obligatoire.": "{site} ist ein kostenloser Planer für die Kolonisierung von Systemen in Elite Dangerous. Er läuft im Browser, ein Konto ist nicht nötig.",
+  "Il calcule quoi construire et dans quel ordre, selon tes priorités : bonus, score, population ou économie.": "Es berechnet, was du in welcher Reihenfolge bauen solltest, je nach deinen Prioritäten: Boni, Punktzahl, Bevölkerung oder Wirtschaft.",
+  "Il suit les points T2 et T3 à chaque étape et signale celles qui sont bloquées.": "Es verfolgt die T2- und T3-Punkte bei jedem Schritt und zeigt an, welche blockiert sind.",
+  "Il estime l’économie de chaque station, avec les bonus des planètes, les liens forts et les liens faibles.": "Es schätzt die Wirtschaft jeder Station, mit Planetenboni sowie starken und schwachen Verbindungen.",
+  "Il montre les services qui manquent, comme le chantier naval ou l’équipement, et comment les débloquer.": "Es zeigt fehlende Dienste, etwa Werft oder Ausrüstung, und wie du sie freischaltest.",
+  "Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.": "Es lädt die Planeten eines Systems von Spansh und importiert Pläne von Raven Colonial."
 }

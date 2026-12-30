@@ -75,6 +75,7 @@ function drawList() {
 // Accueil : reprendre un de ses systèmes
 function drawRecents() {
   const l = parDate();
+  $('mesSys').textContent = tr('Mes systèmes') + (l.length ? ` (${l.length})` : '');
   $('recents').innerHTML = l.length
     ? /* HTML */ `
         <h2>${tr('Reprendre un système')}</h2>
@@ -95,15 +96,18 @@ function drawRecents() {
             )
             .join('')}
         </div>
-        ${l.length > 6 ? `<p><button data-tous>${tr('Voir tous mes systèmes')}</button></p>` : ''}
       `
     : '';
 }
 $('recents').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.n) ouvrir(b.dataset.n);
-  show(b.dataset.n ? 'vue' : 'liste');
+  ouvrir(b.dataset.n);
+  show('vue');
+};
+$('mesSys').onclick = () => {
+  if (parDate().length) show('liste');
+  else $('ioMsg').textContent = tr('Tu n’as pas encore de système. Cherche son nom ci-dessus pour commencer.');
 };
 const dit = t => ($('lMsg').textContent = t);
 const enregistrer = async (nom, txt) => {

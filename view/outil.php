@@ -76,6 +76,10 @@
       />
       <button class="go"><?= e(tr('Chercher')) ?></button>
     </form>
+    <div class="row">
+      <button id="mesSys"><?= e(tr('Mes systèmes')) ?></button>
+      <a class="btn secondaire" href="<?= e(url('guide')) ?>"><?= e(tr('Mini guide')) ?></a>
+    </div>
     <p id="ioMsg" role="status"></p>
     <div id="hits"></div>
     <div id="lCompte"></div>
@@ -96,6 +100,17 @@
         </label>
       </div>
     </details>
+    <div class="presente">
+      <h2><?= e(tr('Ce que fait l’outil')) ?></h2>
+      <p><?= e(tr('{site} est un planificateur gratuit de colonisation de systèmes pour Elite Dangerous. Il s’utilise dans le navigateur, sans compte obligatoire.', ['site' => SITE_NOM])) ?></p>
+      <ul>
+        <li><?= e(tr('Il calcule quoi construire et dans quel ordre, selon tes priorités : bonus, score, population ou économie.')) ?></li>
+        <li><?= e(tr('Il suit les points T2 et T3 à chaque étape et signale celles qui sont bloquées.')) ?></li>
+        <li><?= e(tr('Il estime l’économie de chaque station, avec les bonus des planètes, les liens forts et les liens faibles.')) ?></li>
+        <li><?= e(tr('Il montre les services qui manquent, comme le chantier naval ou l’équipement, et comment les débloquer.')) ?></li>
+        <li><?= e(tr('Il charge les planètes d’un système depuis Spansh et importe les plans de Raven Colonial.')) ?></li>
+      </ul>
+    </div>
     <?php if (lienDon() !== ''): ?>
       <p class="mut">
         <?= e(tr('Cet outil est gratuit. Tu peux aider à payer l’hébergement et le développement.')) ?>

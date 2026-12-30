@@ -38,6 +38,12 @@ function retenirLangue(): void
     }
 }
 
+// Adresse complète d'une page dans une langue. La langue par défaut n'a pas besoin de ?langue=
+function adressePage(string $chemin, string $code): string
+{
+    return SITE_URL . url($chemin) . ($code === LANGUE_DEFAUT ? '' : '?langue=' . $code);
+}
+
 // Toutes les traductions de la langue : ['Se connecter' => 'Log in', …]. Vide pour le français.
 function traductions(): array
 {

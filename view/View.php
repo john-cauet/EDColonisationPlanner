@@ -10,6 +10,23 @@ abstract class View
 
     abstract protected function contenu(): string;
 
+    // Résumé affiché par les moteurs de recherche
+    protected function description(): string
+    {
+        return tr('Planifie la colonisation d’un système d’Elite Dangerous : points T2 et T3, bonus des planètes, économies des stations et plan de construction automatique.');
+    }
+
+    // Adresse de la page si elle doit apparaître dans les moteurs de recherche ('' pour l'accueil), sinon null
+    protected function chemin(): ?string
+    {
+        return null;
+    }
+
+    private function indexable(): bool
+    {
+        return $this->chemin() !== null;
+    }
+
     protected function scripts(): string
     {
         return '';
@@ -29,7 +46,7 @@ abstract class View
         $flash = $_SESSION['flash'] ?? '';
         unset($_SESSION['flash']);
 
-        $adresse = SITE_URL . strtok($_SERVER['REQUEST_URI'], '?');
+        $chemin = $this->chemin();
 
         ob_start(); ?>
 <!DOCTYPE html>
@@ -38,22 +55,38 @@ abstract class View
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title><?= e($this->titre()) ?></title>
-  <meta
-    name="description"
-    content="<?= e(tr('Planifie la colonisation d’un système d’Elite Dangerous : points T2 et T3, bonus des planètes, économies des stations et plan de construction automatique.')) ?>"
-  >
-  <?php foreach (LANGUES as $code => $nom): ?>
-    <link rel="alternate" hreflang="<?= $code ?>" href="<?= e($adresse . '?langue=' . $code) ?>">
-  <?php endforeach ?>
-  <link rel="alternate" hreflang="x-default" href="<?= e($adresse) ?>">
+  <meta name="description" content="<?= e($this->description()) ?>">
+  <?php if ($this->indexable()): ?>
+    <?php // Pour les moteurs de recherche : l'adresse officielle de la page et ses autres langues ?>
+    <link rel="canonical" href="<?= e(adressePage($chemin, langue())) ?>">
+    <?php foreach (LANGUES as $code => $nom): ?>
+      <link rel="alternate" hreflang="<?= $code ?>" href="<?= e(adressePage($chemin, $code)) ?>">
+    <?php endforeach ?>
+    <link rel="alternate" hreflang="x-default" href="<?= e(adressePage($chemin, LANGUE_DEFAUT)) ?>">
+    <?php // Pour l'aperçu quand on partage le lien (Discord, forums…) ?>
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<?= e(SITE_NOM) ?>">
+    <meta property="og:title" content="<?= e($this->titre()) ?>">
+    <meta property="og:description" content="<?= e($this->description()) ?>">
+    <meta property="og:url" content="<?= e(adressePage($chemin, langue())) ?>">
+    <meta property="og:image" content="<?= e(SITE_URL . asset('partage.png')) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+  <?php else: ?>
+    <meta name="robots" content="noindex">
+  <?php endif ?>
   <link rel="icon" href="<?= e(asset('icone.svg')) ?>" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="<?= e(asset('icone-180.png')) ?>">
   <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
 </head>
 <body>
   <div class="barre">
     <div class="w">
-      <a class="marque" href="<?= e(url()) ?>"><?= e(SITE_NOM) ?></a>
+      <a class="marque" href="<?= e(url()) ?>">
+        <?php require __DIR__ . '/logo.svg' ?>
+        <?= e(SITE_NOM) ?>
+      </a>
       <span id="synchro" role="status"></span>
+      <a href="<?= e(url('guide')) ?>"><?= e(tr('Guide')) ?></a>
       <?php if ($this->utilisateur): ?>
         <a href="<?= e(url('compte')) ?>"><?= e(tr('Mon compte')) ?></a>
         <form method="post" action="<?= e(url('deconnexion')) ?>">

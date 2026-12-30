@@ -6,6 +6,7 @@ declare(strict_types=1);
 class ViewInformation extends View
 {
     private const TITRES = [
+        'guide' => 'Mini guide',
         'a-propos' => 'À propos et licence',
         'confidentialite' => 'Confidentialité',
         'mentions-legales' => 'Mentions légales',
@@ -19,6 +20,18 @@ class ViewInformation extends View
     protected function titre(): string
     {
         return tr(self::TITRES[$this->page]) . ' – ' . SITE_NOM;
+    }
+
+    protected function description(): string
+    {
+        return $this->page === 'guide'
+            ? tr('Guide pour planifier la colonisation d’un système d’Elite Dangerous : étapes, points T2 et T3, liens forts et faibles.')
+            : tr(self::TITRES[$this->page]);
+    }
+
+    protected function chemin(): ?string
+    {
+        return $this->page === 'introuvable' ? null : $this->page;
     }
 
     // Affiche une valeur de env.php, ou un rappel bien visible si elle est vide.

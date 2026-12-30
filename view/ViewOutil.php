@@ -23,7 +23,30 @@ class ViewOutil extends View
 
     protected function titre(): string
     {
-        return tr('{site} : planificateur pour Elite Dangerous', ['site' => SITE_NOM]);
+        return tr('{site} : planificateur de colonisation pour Elite Dangerous', ['site' => SITE_NOM]);
+    }
+
+    protected function chemin(): ?string
+    {
+        return '';
+    }
+
+    // Fiche du site pour les moteurs de recherche et les IA, au format schema.org
+    private function fiche(): string
+    {
+        return json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'WebApplication',
+            'name' => SITE_NOM,
+            'alternateName' => 'Elite Dangerous colonization planner',
+            'url' => SITE_URL . url(),
+            'description' => $this->description(),
+            'applicationCategory' => 'GameApplication',
+            'operatingSystem' => 'Any',
+            'inLanguage' => array_keys(LANGUES),
+            'isAccessibleForFree' => true,
+            'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
     }
 
     protected function contenu(): string
@@ -38,6 +61,7 @@ class ViewOutil extends View
         // Les traductions, lues par 0-langue.js. Ce bloc contient des données, le navigateur ne l'exécute pas.
         $textes = json_encode((object) traductions(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_THROW_ON_ERROR);
         $html = '  <script type="application/json" id="textes">' . $textes . "</script>\n";
+        $html .= '  <script type="application/ld+json">' . $this->fiche() . "</script>\n";
         foreach (self::SCRIPTS as $nom) {
             $html .= '  <script src="' . e(asset("js/$nom.js")) . '"></script>' . "\n";
         }
