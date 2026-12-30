@@ -1,117 +1,83 @@
-# Colonisation
+<p align="center">
+  <img src="public/assets/icone.svg" width="110" alt="">
+</p>
 
-Planificateur de colonisation pour Elite Dangerous : points T2/T3, bonus, économies, optimiseur.
-PHP 8.1 ou plus, MySQL ou MariaDB, JavaScript sans framework.
+<h1 align="center">Kaito's tool</h1>
 
-## Installer sur ton PC (XAMPP)
+<p align="center">
+  A free colonisation planner for Elite Dangerous.<br>
+  <a href="https://kaitostool.alwaysdata.net/"><strong>Open the tool</strong></a> · <a href="https://kaitostool.alwaysdata.net/guide">Quick guide</a> · <a href="README.fr.md">Lire en français</a>
+</p>
 
-1. Copie le dossier `colonisation` dans `C:\xampp\htdocs\`.
-2. Dans phpMyAdmin, crée une base `colonisation`, puis importe `sql/schema.sql`.
-3. Copie `env.example.php` en `env.php` et change :
-   - `SITE_URL` : `http://localhost`
-   - `BASE_URL` : `/colonisation/`
-   - `APP_KEY` : le résultat de `php -r "echo bin2hex(random_bytes(32));"`
-4. Ouvre `http://localhost/colonisation/`.
+![A system plan with its T2 and T3 points and the economy of each station](docs/images/stations.png)
 
-Avec `ENV = 'dev'`, les mails ne partent pas : ils sont écrits dans `storage/mails.log`.
+Colonising a system means placing dozens of structures in the right order, with points to manage and planets that change the economy of your stations. Give this tool a system name: it loads the planets, works out what to build and tells you in which order.
 
-## Mettre en ligne
+It runs in the browser, without an account, in English, French, German and Spanish.
 
-1. Il faut un hébergement avec PHP 8.1+, l'extension cURL, MySQL, HTTPS et Apache (pour les `.htaccess`).
-2. Envoie tous les fichiers sauf `env.php` et `storage/mails.log`. Si l'hébergeur le permet, fais pointer le domaine sur `public/`.
-3. Importe `sql/schema.sql`, puis crée un `env.php` sur le serveur :
-   `ENV = 'prod'`, `SITE_URL` en `https://`, une nouvelle `APP_KEY`, un utilisateur MySQL avec un vrai mot de passe.
-4. Remplis `MAIL_FROM`, `EDITEUR_NOM`, `EDITEUR_EMAIL`, `HEBERGEUR` et `SOURCE_URL`.
-5. Vérifie : `/env.php` et `/sql/schema.sql` doivent être refusés, « Mot de passe oublié » doit t'envoyer un mail, la recherche doit trouver un système.
-6. Sauvegarde la base régulièrement.
+## What it does
 
-Ne mets jamais `env.php` sur GitHub (il est déjà dans `.gitignore`).
+- **Builds a plan for you.** Choose up to three priorities (bonuses, score, population, technology and more) and the economy you want.
+- **Tracks T2 and T3 points** at every step, including the rising cost of ports, and flags blocked steps.
+- **Estimates station economies** from planet bonuses, strong links and weak links.
+- **Finds missing services**, such as the shipyard or outfitting, and shows what unlocks them.
+- **Loads real systems** from Spansh and imports Raven Colonial plans.
+- **Saves your systems** in the browser, or in an account to find them on all your devices.
 
-## Se faire trouver
+## A closer look
 
-- `/sitemap.xml` et `/robots.txt` sont créés par `ControllerAccueil.php` à partir de `SITE_URL`.
-- Le titre, la description et l'aperçu des liens partagés sont dans `view/View.php`. Image d'aperçu : `public/assets/partage.png`.
-- Logo : `view/logo.svg` (barre du haut) et `public/assets/icone.svg` (onglet du navigateur).
-- Mini guide : `view/textes/<langue>/guide.php`.
+The system view shows every planet, its slots and what goes on them.
 
-## Le bouton de don
+![System view, planet by planet](docs/images/system.png)
 
-Mets l'adresse de ta page de dons dans `env.php` : `const DON_URL = 'https://ko-fi.com/tonpseudo';`
-Le lien apparaît sur l'accueil et en bas de chaque page. Vide ou absent : aucun lien.
+The plan lists each structure in build order, with its cost and the points left.
 
-## Le chemin d'une page
+![Build order with points](docs/images/plan.png)
 
-    navigateur → .htaccess → public/index.php (switch) → Controller → Model (base) → View → HTML
+## How the plan is calculated
 
-| Dossier | Rôle |
+The plan is a linear programming problem, solved in the browser with [javascript-lp-solver](https://github.com/JWally/jsLPSolver). The slots, the points and your settings are the constraints, and your priorities are the goals, handled one after the other. The tool then looks for an order in which every step can be paid for.
+
+Frontier doesn’t publish all the rules of the game, so they come from community research. Some results, such as the system economy or the high security threshold, are estimates.
+
+## Under the hood
+
+| Part | Choice |
 |---|---|
-| `public/` | Le seul dossier visible depuis le web : routeur, css, js, polices |
-| `controller/` | Reçoit la demande, vérifie, choisit quoi faire |
-| `model/` | Les requêtes SQL, et rien d'autre |
-| `view/` | Le HTML |
-| `utils/` | Petites fonctions : `e()` contre le XSS, CSRF, mail |
-| `sql/` | La création des tables |
-| `lang/` | Les traductions, un fichier par langue |
+| Back end | PHP 8.1+, object-oriented MVC, no framework |
+| Database | MySQL or MariaDB, through PDO |
+| Front end | HTML, CSS and JavaScript, no framework and no build step |
+| Security | Prepared statements, output escaping, CSRF tokens, hashed passwords, rate limiting, Content Security Policy |
+| Privacy | No ads, no tracking, no files loaded from other sites |
 
-Tout le style est dans `public/assets/css/style.css`. Il ne reste dans le JavaScript que les couleurs et les tailles calculées.
+## Run it locally
 
-Ordre de lecture conseillé pour le PHP : `public/index.php`, `Controller.php`, `ControllerAuth.php`,
-`ModelUtilisateur.php`, `ViewAuth.php`, puis `ControllerSysteme.php` (l'API en JSON) et `ControllerSpansh.php`.
+You need PHP 8.1+ with cURL, and MySQL or MariaDB.
 
-## Les langues
+```bash
+git clone https://github.com/john-cauet/EDColonisationPlanner.git
+cd EDColonisationPlanner
+mysql -u root -p -e "CREATE DATABASE colonisation"
+mysql -u root -p colonisation < sql/schema.sql
+cp env.example.php env.php      # then fill in the database settings and APP_KEY
+php -S localhost:8000 -t public public/index.php
+```
 
-Le site est en anglais par défaut. Le visiteur change avec EN, FR, DE, ES en haut de la page, et un cookie retient son choix.
-On peut aussi donner un lien direct dans une langue : `https://tonsite/?langue=fr`.
+Then open <http://localhost:8000>. The [developer guide](docs/DEVELOPPEUR.md) (in French) covers XAMPP, going live, the code structure and translations.
 
-Dans le code, les textes sont écrits en français dans `tr('…')`. Ce texte sert de clé dans `lang/en.json`, `lang/de.json` et `lang/es.json`.
-Il n'y a pas de `fr.json` : le français est déjà dans le code.
+## Bugs and ideas
 
-- **Changer une traduction** : modifie la partie de droite dans le fichier de la langue.
-- **Ajouter ou modifier un texte** : écris-le en français dans `tr('…')`, puis ajoute la même phrase dans les trois fichiers.
-- **Ajouter une langue** : ajoute-la dans `LANGUES` (`utils/langue.php`), copie `lang/en.json` et `view/textes/en/`, puis traduis.
-- **Changer la langue par défaut** : `LANGUE_DEFAUT` dans `utils/langue.php`.
-- **Vérifier** : `php lang/verifier.php` affiche les textes oubliés.
+Found a wrong value or a bug? [Open an issue](https://github.com/john-cauet/EDColonisationPlanner/issues) with the system name and what you expected. Corrections to the German and Spanish translations are welcome too: they are in the `lang/` folder.
 
-Avec un nombre, `trn(n, '{n} port', '{n} ports')` choisit le singulier ou le pluriel.
-Les pages longues (confidentialité, mentions légales, à propos) sont dans `view/textes/`, un dossier par langue.
+## Credits and licence
 
-## Le JavaScript
+Made by [John Cauet](https://www.linkedin.com/in/john-cauet/), web development student in Toulouse, France, with the help of an AI assistant (Claude).
 
-Les fichiers sont chargés dans l'ordre de leur numéro et partagent leurs variables.
+- Structure data and some of the rules: [Raven Colonial](https://github.com/njthomson/RavenColonialWeb) by CMDR Grinning2001, GPL v3
+- Other rules: *Elite Dangerous Colonization Mega Guide* by CMDR Mechan and contributors, CC BY-SA 4.0
+- System data: [Spansh](https://spansh.co.uk/)
+- Fonts: Saira and Inter, SIL OFL 1.1
 
-| À lire en | Fichier | Ce que tu y apprends |
-|---|---|---|
-| 1 | `11-demarrage.js` | Ce qui se passe à l'ouverture de la page |
-| 2 | `3-etat.js` | L'état `S`, `localStorage`, `JSON.parse` et `JSON.stringify` |
-| 3 | `4-affichage.js` | `map`, `join`, les textes à trous `` `${x}` ``, `innerHTML` |
-| 4 | `6-actions.js` | Les événements : `onclick`, `onchange` |
-| 5 | `9-spansh.js` | `fetch`, `async`, `await`, `try` et `catch` |
-| 6 | `10-compte.js` | Appeler sa propre API, gérer les conflits |
-| 7 | `8-mes-systemes.js`, `7-import.js`, `5-vue-systeme.js` | Fichiers, import, export, vue par planète |
-| 8 | `1-moteur.js` (le début), `2-economies.js` | Les règles du jeu traduites en code |
-| 9 | `1-moteur.js` (`optimize`) | L'algorithme d'optimisation, bien plus difficile |
+The code is released under the [GNU GPL v3](LICENSE).
 
-`0-solver.js` est une bibliothèque : pas besoin de la lire.
-
-Petit lexique :
-
-- `/* HTML */` devant un texte : simple indication pour que l'éditeur colore et indente le HTML.
-- `S` : le système ouvert. `S.bodies` : ses planètes. `S.items` : ses structures, dans l'ordre de construction.
-- `LIB` : tous les systèmes enregistrés, rangés par nom.
-- `BY` : toutes les structures du jeu, rangées par identifiant.
-- `$('x')` : raccourci pour `document.getElementById('x')`.
-- `esc()` : protège un texte avant de le mettre dans la page.
-- `edit(() => { … })` : fait un changement, le garde pour « Annuler », enregistre et redessine.
-- `draw()` : redessine tout à partir de `S`.
-
-Bon premier exercice : dans la console du navigateur (F12), tape `S`, puis `S.items`, puis `BY['no_truss']`.
-
-## Licence et sources
-
-Code sous GNU GPL v3 (voir `LICENSE`), car une partie des données et des règles vient de
-[Raven Colonial](https://github.com/njthomson/RavenColonialWeb), sous la même licence.
-Autres règles : *Elite Dangerous Colonization Mega Guide*, CMDR Mechan et contributeurs, CC BY-SA 4.0.
-Données des systèmes : [Spansh](https://spansh.co.uk/). Calcul : javascript-lp-solver (domaine public).
-Polices Inter et Saira : SIL OFL 1.1 (`public/assets/fonts/`).
-
-Projet de fan non commercial, sans lien avec Frontier Developments plc.
+*Non-commercial fan project. It is not endorsed by Frontier Developments and does not reflect their views. Elite Dangerous is a trademark of Frontier Developments plc.*
