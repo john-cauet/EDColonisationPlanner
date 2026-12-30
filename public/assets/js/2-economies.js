@@ -974,17 +974,18 @@ async function solve(S, base, o, tick = () => {}) {
 }
 
 // Couleurs proches de celles du jeu : [fond, texte]
-const ECOL = {
-  agriculture: ['#7ccf1d', '#15171b'],
-  extraction: ['#d92b26', '#fff'],
-  hightech: ['#19c3d6', '#15171b'],
-  industrial: ['#f0cf1b', '#15171b'],
-  military: ['#c02fc0', '#fff'],
-  refinery: ['#f5821f', '#15171b'],
-  terraforming: ['#1a7d33', '#fff'],
-  tourism: ['#7040dc', '#fff'],
-  service: ['#2a5fe0', '#fff'],
-};
+// Les économies qui ont une couleur. Les couleurs sont dans style.css : .eco-agriculture, .eco-extraction…
+const ECOL = new Set([
+  'agriculture',
+  'extraction',
+  'hightech',
+  'industrial',
+  'military',
+  'refinery',
+  'terraforming',
+  'tourism',
+  'service',
+]);
 // Économie du système : Frontier ne publie pas la règle. Estimation = les deux premières économies du plus grand port
 // (palier le plus haut, puis économie totale la plus forte). Juste sur 3 systèmes réels sur 4.
 function systemEco(items, E) {

@@ -43,11 +43,13 @@ session_name('colonisation');
 session_start();
 retenirLangue();
 
-// En-têtes de sécurité : seuls nos propres fichiers peuvent être chargés, et personne ne peut nous mettre dans un cadre.
+// En-têtes de sécurité. Tout est interdit ('none'), puis on autorise seulement nos propres fichiers ('self').
+// Personne ne peut nous mettre dans un cadre.
 header(
-    "Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
 );
 header('X-Content-Type-Options: nosniff');
+header('Cross-Origin-Opener-Policy: same-origin');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Cache-Control: no-store');
 if ($https) {

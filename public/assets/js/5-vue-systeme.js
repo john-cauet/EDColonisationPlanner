@@ -1,24 +1,5 @@
 // 5. VUE SYSTÈME : l'étoile, ses planètes, ses lunes et leurs structures.
 // Vue par planète : la hiérarchie vient des noms (« 5 a » tourne autour de « 5 »)
-const TINT = {
-    st: '#f7b733',
-    bh: '#26262b',
-    ns: '#9fd8ff',
-    wd: '#e9eef5',
-    hmc: '#a5643c',
-    mrb: '#c08a4a',
-    rb: '#97897a',
-    ri: '#a9b4b8',
-    ib: '#bfe3ee',
-    gg: '#d9a066',
-    wg: '#5fa8d3',
-    ww: '#2f7fc4',
-    elw: '#3f9e63',
-    aw: '#c9a13b',
-    ac: '#7d7568',
-    un: '#8b8f96',
-  },
-  SIZE = { st: 40, bh: 30, ns: 24, wd: 26, gg: 38, wg: 36, ac: 16 };
 let SEL = null,
   vOnly = false;
 const tree = () => {
@@ -54,7 +35,7 @@ function drawMap(E, u) {
     fill = i => {
       const t = BY[S.items[i].t],
         m = E[i] && topEco(E[i].eco)[0];
-      return isDock(t) && m ? m[0] : ECOL[t.ek] ? t.ek : '';
+      return isDock(t) && m ? m[0] : ECOL.has(t.ek) ? t.ek : '';
     };
   const tile = (i, over) => {
     const x = S.items[i],
@@ -63,8 +44,7 @@ function drawMap(E, u) {
       on = SEL && SEL.id === x.id;
     return /* HTML */ `
       <button
-        class="t1 ${x.st === 'plan' ? 'plan' : 'done'}${t.port ? ' port' : ''}${on ? ' on' : ''}${over ? ' trop' : ''}"
-        style="--c:${e ? ECOL[e][0] : 'var(--line)'}"
+        class="t1 ${x.st === 'plan' ? 'plan' : 'done'}${t.port ? ' port' : ''}${on ? ' on' : ''}${over ? ' trop' : ''}${e ? ' eco-' + e : ''}"
         data-id="${x.id}"
         aria-pressed="${!!on}"
       >
@@ -168,15 +148,11 @@ function drawMap(E, u) {
   $('map').innerHTML =
     L.map(([i, d]) => {
       const b = S.bodies[i],
-        z = SIZE[b.k] || (d > 1 ? 22 : 30),
         w = [box(b, i, 'o', tr('Orbite')), box(b, i, 'g', tr('Au sol'))].join('');
       return /* HTML */ `
-        <div class="bd1" style="--d:${d}">
+        <div class="bd1 niveau-${Math.min(d, 6)}">
           <div class="who">
-            <span
-              class="disc${b.ring ? ' rg' : ''}"
-              style="width:${z}px;height:${z}px;background:${TINT[b.k] || TINT.un}"
-            ></span>
+            <span class="disc corps-${b.k}${d > 1 ? ' lune' : ''}${b.ring ? ' rg' : ''}"></span>
             <span>
               <strong>${esc(bname(i))}</strong>
               <small>${BODY[b.k]}${b.ls ? ', ' + nf(b.ls, 0) + ' ls' : ''}</small>
@@ -189,7 +165,7 @@ function drawMap(E, u) {
     }).join('') || `<p>${tr('Aucune structure pour le moment.')}</p>`;
   const used = [...new Set(LS.map(fill).filter(Boolean))];
   $('vLeg').innerHTML =
-    used.map(k => `<span><i class="sw" style="background:${ECOL[k][0]}"></i>${ECO[k]}</span>`).join('') +
+    used.map(k => `<span><i class="sw eco-${k}"></i>${ECO[k]}</span>`).join('') +
     `<span class="mut">${tr('Bord pointillé : prévu. Touche une structure pour la voir, ou un « + » pour construire.')}</span>`;
 }
 $('vOnly').onchange = e => {

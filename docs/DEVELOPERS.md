@@ -112,7 +112,7 @@ php lang/verifier.php
 - Send every SQL query through `requete()` in `model/Model.php`, with `?` placeholders.
 - Start every form handler with `verifierCsrf()`, and put `champCsrf()` in the form.
 - Filter on `id_utilisateur` in every query about saved systems.
-- Don't add inline scripts or files from other sites: the Content Security Policy blocks them.
+- Don't add inline scripts, `style="…"` attributes or files from other sites: the Content Security Policy blocks them. Use a class in `style.css` instead.
 
 ## Going live
 

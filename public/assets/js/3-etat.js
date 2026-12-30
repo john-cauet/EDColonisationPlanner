@@ -88,14 +88,22 @@ const pc = x => nf(x * 100, 0) + PCT,
       .filter(x => x[1] >= 0.1)
       .slice(0, n)
       .map(([k, v], i) => {
-        const t = `<i class="sw" style="background:${ECOL[k][0]}"></i>${ECO[k]} ${pc(v)}`;
+        const t = `<i class="sw eco-${k}"></i>${ECO[k]} ${pc(v)}`;
         return `<span class="el">${i ? t : `<b>${t}</b>`}</span>`;
       })
       .join('');
+// La largeur dépend du calcul : elle ne peut pas être une classe. La politique de sécurité du site interdit les
+// attributs style="…" dans le HTML, mais JavaScript a le droit de modifier element.style.
+new MutationObserver(() => {
+  document.querySelectorAll('[data-part]').forEach(i => {
+    i.style.flexGrow = i.dataset.part;
+    i.removeAttribute('data-part');
+  });
+}).observe(document.body, { childList: true, subtree: true });
 const ecoBar = (m, big) => /* HTML */ `
   <span class="ebar${big ? ' big' : ''}" aria-hidden="true">
     ${topEco(m)
-      .map(([k, v]) => `<i style="flex:${v} 0 0;background:${ECOL[k][0]}"></i>`)
+      .map(([k, v]) => `<i class="eco-${k}" data-part="${v}"></i>`)
       .join('')}
   </span>
 `;
@@ -110,9 +118,7 @@ const dualTxt = m => {
     : '';
 };
 const sysTxt = q =>
-  q
-    ? q.list.map(([k]) => `<i class="sw" style="background:${ECOL[k][0]}"></i>${ECO[k]}`).join(' / ')
-    : tr('aucune');
+  q ? q.list.map(([k]) => `<i class="sw eco-${k}"></i>${ECO[k]}`).join(' / ') : tr('aucune');
 const portHere = b => {
   const { m } = bodyEconomies(b);
   selfBuffs(S, b, m, false);

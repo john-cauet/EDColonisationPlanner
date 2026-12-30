@@ -297,6 +297,7 @@ nav button[aria-selected='true'] {
   border-color: var(--ink);
 }
 .sw {
+  background: var(--fond);
   display: inline-block;
   width: 12px;
   height: 12px;
@@ -312,8 +313,47 @@ nav button[aria-selected='true'] {
   overflow: hidden;
   margin: 5px 0;
 }
+/* Couleur de chaque économie : --fond, et --texte écrit dessus */
+.eco-agriculture {
+  --fond: #7ccf1d;
+  --texte: #15171b;
+}
+.eco-extraction {
+  --fond: #d92b26;
+  --texte: #fff;
+}
+.eco-hightech {
+  --fond: #19c3d6;
+  --texte: #15171b;
+}
+.eco-industrial {
+  --fond: #f0cf1b;
+  --texte: #15171b;
+}
+.eco-military {
+  --fond: #c02fc0;
+  --texte: #fff;
+}
+.eco-refinery {
+  --fond: #f5821f;
+  --texte: #15171b;
+}
+.eco-terraforming {
+  --fond: #1a7d33;
+  --texte: #fff;
+}
+.eco-tourism {
+  --fond: #7040dc;
+  --texte: #fff;
+}
+.eco-service {
+  --fond: #2a5fe0;
+  --texte: #fff;
+}
 .ebar i {
   min-width: 3px;
+  flex: 1 0 0;
+  background: var(--fond);
 }
 .ebar.big {
   height: 34px;
@@ -330,10 +370,15 @@ nav button[aria-selected='true'] {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 #sysE div {
+  background: var(--fond);
+  color: var(--texte);
   padding: 12px max(16px, 3vw);
 }
 #sysE div:first-child {
   padding-left: max(16px, 3vw, calc((100vw - 1240px) / 2 + 3vw));
+}
+#sysE div:only-child {
+  grid-column: 1/-1;
 }
 #sysE b {
   font:
@@ -409,6 +454,28 @@ nav button[aria-selected='true'] {
   border-top: 1px solid var(--line);
   margin-left: calc(var(--d) * 28px);
 }
+/* Retrait des lunes, puis des lunes de lunes */
+.niveau-0 {
+  --d: 0;
+}
+.niveau-1 {
+  --d: 1;
+}
+.niveau-2 {
+  --d: 2;
+}
+.niveau-3 {
+  --d: 3;
+}
+.niveau-4 {
+  --d: 4;
+}
+.niveau-5 {
+  --d: 5;
+}
+.niveau-6 {
+  --d: 6;
+}
 .bd1 .who {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
@@ -428,10 +495,77 @@ nav button[aria-selected='true'] {
   line-height: 1.35;
 }
 .disc {
+  width: 30px;
+  height: 30px;
+  background: #8b8f96;
   justify-self: center;
   border-radius: 50%;
   display: block;
   box-shadow: inset -5px -5px 0 rgba(0, 0, 0, 0.18);
+}
+.disc.lune {
+  width: 22px;
+  height: 22px;
+}
+/* Couleur et taille selon le type de corps */
+.disc.corps-st {
+  width: 40px;
+  height: 40px;
+  background: #f7b733;
+}
+.disc.corps-bh {
+  width: 30px;
+  height: 30px;
+  background: #26262b;
+}
+.disc.corps-ns {
+  width: 24px;
+  height: 24px;
+  background: #9fd8ff;
+}
+.disc.corps-wd {
+  width: 26px;
+  height: 26px;
+  background: #e9eef5;
+}
+.disc.corps-hmc {
+  background: #a5643c;
+}
+.disc.corps-mrb {
+  background: #c08a4a;
+}
+.disc.corps-rb {
+  background: #97897a;
+}
+.disc.corps-ri {
+  background: #a9b4b8;
+}
+.disc.corps-ib {
+  background: #bfe3ee;
+}
+.disc.corps-gg {
+  width: 38px;
+  height: 38px;
+  background: #d9a066;
+}
+.disc.corps-wg {
+  width: 36px;
+  height: 36px;
+  background: #5fa8d3;
+}
+.disc.corps-ww {
+  background: #2f7fc4;
+}
+.disc.corps-elw {
+  background: #3f9e63;
+}
+.disc.corps-aw {
+  background: #c9a13b;
+}
+.disc.corps-ac {
+  width: 16px;
+  height: 16px;
+  background: #7d7568;
 }
 .disc.rg {
   outline: 2px solid var(--mut);
@@ -461,7 +595,7 @@ nav button[aria-selected='true'] {
   font-size: 14px;
   line-height: 1.25;
   font-weight: 500;
-  border-left: 8px solid var(--c, var(--line));
+  border-left: 8px solid var(--fond, var(--line));
   max-width: 100%;
 }
 .t1 b {

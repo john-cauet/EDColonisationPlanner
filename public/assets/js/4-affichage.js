@@ -347,9 +347,7 @@ function drawEco(E) {
     el.innerHTML = q.list
       .map(
         ([k], i) => /* HTML */ `
-          <div
-            style="background:${ECOL[k][0]};color:${ECOL[k][1]}${q.list.length < 2 ? ';grid-column:1/-1' : ''}"
-          >
+          <div class="eco-${k}">
             <span>
               ${i ? tr('Économie secondaire') : tr('Économie du système en fin de plan (estimation)')}
             </span>
