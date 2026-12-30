@@ -60,7 +60,8 @@ function showFound(l) {
   show(l.length ? 'trouve' : 'vue');
   $('found').innerHTML = l.length
     ? /* HTML */ `
-        <h3>${tr('Structures connues de Spansh')}</h3>
+        <h1>${esc(titre(S))}</h1>
+        <h2 class="haut-16">${tr('Structures connues de Spansh')}</h2>
         <p class="marge-8">
           ${tr('Spansh ne donne pas le type exact. Vérifie chaque ligne, et coche le port principal.')}
         </p>
@@ -76,7 +77,7 @@ function showFound(l) {
                   <option value="">${tr('Ignorer')}</option>
                   ${optT(s.t, t => fits(t, S.bodies[s.b]))}
                 </select>
-                <label class="chk">
+                <label class="chk" id="fl${i}">
                   <input type="radio" name="prim" id="fp${i}" value="${i}" />
                   <span class="petit">${tr('Principal')}</span>
                 </label>
@@ -91,6 +92,22 @@ function showFound(l) {
       `
     : '';
   if (!l.length) return;
+  // « Principal » n'apparaît que pour les ports en orbite ; s'il n'y en a qu'un, il est déjà coché
+  const majPrincipal = () => {
+    const ports = l
+      .map((_, i) => i)
+      .filter(i => {
+        const t = BY[$('fs' + i).value];
+        return t && t.orb && isDock(t);
+      });
+    l.forEach((_, i) => {
+      $('fl' + i).style.visibility = ports.includes(i) ? '' : 'hidden';
+      if (!ports.includes(i)) $('fp' + i).checked = false;
+    });
+    if (ports.length === 1) $('fp' + ports[0]).checked = true;
+  };
+  majPrincipal();
+  l.forEach((_, i) => ($('fs' + i).onchange = majPrincipal));
   $('fNon').onclick = () => show('vue');
   $('fAdd').onclick = () => {
     const p = document.querySelector('[name=prim]:checked'),

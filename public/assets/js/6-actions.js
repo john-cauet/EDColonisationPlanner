@@ -86,14 +86,16 @@ function show(t, historique = true) {
   }
   const change = t !== tab;
   tab = t;
-  document.body.classList.toggle('ouvert', t !== 'charger');
+  document.body.classList.toggle('ouvert', PAGES.includes(t));
   document.querySelectorAll('main>section').forEach(s => (s.hidden = s.id !== t));
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   if (!change) return;
   // l'adresse suit la page (#plan…) : le bouton Retour et l'actualisation du navigateur marchent
   if (historique && (t === 'charger' || PAGES.includes(t)))
     history.pushState(null, '', location.pathname + location.search + (t === 'charger' ? '' : '#' + t));
-  if (t === 'charger') scrollTo(0, 0);
+  // chaque page s'ouvre par son début, avec les onglets juste au-dessus
+  const debut = document.querySelector('main').offsetTop - document.querySelector('nav').offsetHeight;
+  scrollTo(0, PAGES.includes(t) ? Math.min(scrollY, debut) : 0);
 }
 const pageDemandee = () => (PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'charger');
 window.onpopstate = () => show(pageDemandee(), false);

@@ -405,7 +405,7 @@ const EN = {
     Service: 'service',
   },
   KIND = {
-    Settlement: tr('Colonie'),
+    Settlement: tr('Colonie au sol'),
     Outpost: tr('Avant-poste'),
     'Planetary Outpost': tr('Avant-poste ou port au sol'),
     'Planetary Port': tr('Port au sol'),
