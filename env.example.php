@@ -22,4 +22,7 @@ const EDITEUR_EMAIL = '';
 const HEBERGEUR = '';                    // nom, adresse et téléphone de l'hébergeur
 const SOURCE_URL = '';                   // adresse du code sur GitHub (demandé par la licence GPL)
 
+// Page de dons (Ko-fi, Liberapay, Tipeee…). Laisse vide pour cacher le bouton.
+const DON_URL = '';
+
 const SPANSH_API = 'https://spansh.co.uk/api';

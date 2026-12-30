@@ -42,6 +42,13 @@ function flash(string $message): void
     $_SESSION['flash'] = $message;
 }
 
+// Adresse de la page de dons (DON_URL dans env.php), ou '' : le bouton n'apparaît alors nulle part.
+function lienDon(): string
+{
+    $lien = defined('DON_URL') ? DON_URL : '';
+    return str_starts_with($lien, 'https://') ? $lien : '';
+}
+
 function envoyerMail(string $a, string $sujet, string $texte): bool
 {
     if (ENV === 'dev') {

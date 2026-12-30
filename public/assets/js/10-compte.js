@@ -88,7 +88,7 @@ async function synchroniser() {
       const at = LIB[nom].at,
         { v, envoye, ...plan } = LIB[nom];
       const { code, corps } = await appel('systemes', { nom, version: v, plan });
-      const s = nom === S.name ? S : LIB[nom];
+      const s = nom === S?.name ? S : LIB[nom];
       if (code === 200) {
         s.v = corps.version;
         s.envoye = at;
@@ -103,7 +103,7 @@ async function synchroniser() {
     erreur = tr('pas de connexion');
   }
   envoiEnCours = false;
-  ecrireLocal(KEY, { cur: S.name, lib: LIB });
+  ecrireLocal(KEY, { cur: S?.name, lib: LIB });
   if (sessionFinie) statut(tr('Session terminée : reconnecte-toi. Tes changements sont gardés ici.'));
   else if (erreur) {
     statut(tr('Pas encore envoyé ({erreur}). Gardé dans ce navigateur.', { erreur }));
@@ -115,12 +115,12 @@ async function synchroniser() {
 
 // Le même système a été modifié ailleurs : on garde les deux versions
 function conflit(nom, serveur) {
-  const mien = nom === S.name ? S : LIB[nom];
+  const mien = nom === S?.name ? S : LIB[nom];
   let i = 1,
     autre;
   do autre = `${nom} (${tr('copie')}${i > 1 ? ' ' + i : ''})`;
   while (LIB[autre] && ++i);
-  const etaitOuvert = S.name === nom;
+  const etaitOuvert = S?.name === nom;
   Object.assign(mien, { name: autre, label: `${mien.label || nom} (${tr('copie')})`, v: 0, envoye: 0 });
   LIB[autre] = mien;
   LIB[nom] = clean({ ...serveur.plan, v: serveur.version, envoye: serveur.plan.at });
@@ -132,15 +132,6 @@ function conflit(nom, serveur) {
       { nom, copie: titre(mien) },
     ),
   );
-}
-
-// L'exemple de départ, jamais modifié (at = 0), laisse la place au système modifié en dernier
-function remplacerExemple() {
-  const recent = Object.values(LIB).sort((a, b) => b.at - a.at)[0];
-  if (S.at === 0 && recent && recent.at > 0) {
-    delete LIB[S.name];
-    S = recent;
-  }
 }
 
 // À l'ouverture de la page : récupère les systèmes du compte
@@ -172,12 +163,11 @@ async function recuperer() {
       LIB[nom].v = 0; // supprimé ailleurs mais modifié ici : on le renvoie
     else delete LIB[nom];
   }
-  // le système ouvert a pu être supprimé sur un autre appareil : on ouvre l'exemple, ou le plus récent
-  S = LIB[S.name] || clean(DEMO2());
-  remplacerExemple();
-  LIB[S.name] = S;
+  // le système ouvert a pu être modifié ou supprimé sur un autre appareil
+  if (S) S = LIB[S.name] || null;
+  if (!S) show('charger', false);
   hist = [];
-  ecrireLocal(KEY, { cur: S.name, lib: LIB });
+  ecrireLocal(KEY, { cur: S?.name, lib: LIB });
   draw();
   await synchroniser();
 }
@@ -201,16 +191,13 @@ function proposerLocaux() {
         </div>
       `
     : '';
-  if (l.length) statut(tr('Des systèmes de ce navigateur peuvent être ajoutés, voir « Mes systèmes ».'));
   $('lCompte').onclick = e => {
     if (!e.target.dataset.c) return;
     $('lCompte').innerHTML = '';
     if (e.target.dataset.c === 'oui') {
       localStorage.removeItem(KEY0);
       recevoir({ systems: l });
-      remplacerExemple();
-      save();
-      draw();
+      if (ATT.length) show('liste'); // certains existent déjà : la question est posée là-bas
     }
   };
 }

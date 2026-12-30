@@ -3,6 +3,8 @@
 // Principe : on ne modifie jamais la page morceau par morceau.
 // Une action change S, puis draw() redessine tout à partir de S.
 function draw() {
+  drawRecents();
+  if (!S) return; // accueil : aucun système ouvert
   const s = simulate(S.items),
     u = usage(S.bodies, S.items);
   if (document.activeElement !== $('name')) $('name').value = titre(S);

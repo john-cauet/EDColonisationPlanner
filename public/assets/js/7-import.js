@@ -10,8 +10,8 @@ const open = (s, msg) => {
   $('res').innerHTML = '';
   save();
   draw();
-  $('ioMsg').textContent = msg();
-  $('hits').innerHTML = '';
+  $('avis').textContent = msg();
+  $('ioMsg').textContent = $('hits').innerHTML = $('dq').value = '';
 };
 function hits(l) {
   $('hits').innerHTML = l.length
@@ -56,6 +56,8 @@ function keepPlan(old, neu) {
 let F = [];
 function showFound(l) {
   F = l;
+  $('fMsg').textContent = '';
+  show(l.length ? 'trouve' : 'vue');
   $('found').innerHTML = l.length
     ? /* HTML */ `
         <h3>${tr('Structures connues de Spansh')}</h3>
@@ -82,26 +84,31 @@ function showFound(l) {
             `,
           )
           .join('')}
-        <button class="go haut-12" id="fAdd">${tr('Ajouter comme construites')}</button>
+        <div class="row haut-12">
+          <button class="go" id="fAdd">${tr('Ajouter comme construites')}</button>
+          <button id="fNon">${tr('Passer cette étape')}</button>
+        </div>
       `
     : '';
-  if (l.length)
-    $('fAdd').onclick = () => {
-      const p = document.querySelector('[name=prim]:checked'),
-        pi = p ? +p.value : -1,
-        mk = i => ({ id: newId(), t: $('fs' + i).value, b: F[i].b, st: 'done', nm: F[i].nm }),
-        all = F.map((_, i) => i).filter(i => $('fs' + i).value);
-      if (pi < 0 || !all.includes(pi) || !(BY[$('fs' + pi).value].orb && isDock(BY[$('fs' + pi).value]))) {
-        $('ioMsg').textContent = tr(
-          'Coche le port principal et donne-lui un type d’avant-poste ou de station en orbite.',
-        );
-        return;
-      }
-      edit(() => (S.items = [mk(pi), ...all.filter(i => i !== pi).map(mk)]));
-      $('found').innerHTML = '';
-      $('ioMsg').textContent = trn(all.length, '{n} structure ajoutée.', '{n} structures ajoutées.');
-      show('vue');
-    };
+  if (!l.length) return;
+  $('fNon').onclick = () => show('vue');
+  $('fAdd').onclick = () => {
+    const p = document.querySelector('[name=prim]:checked'),
+      pi = p ? +p.value : -1,
+      mk = i => ({ id: newId(), t: $('fs' + i).value, b: F[i].b, st: 'done', nm: F[i].nm }),
+      all = F.map((_, i) => i).filter(i => $('fs' + i).value);
+    if (pi < 0 || !all.includes(pi) || !(BY[$('fs' + pi).value].orb && isDock(BY[$('fs' + pi).value]))) {
+      $('fMsg').textContent = tr(
+        'Coche le port principal et donne-lui un type d’avant-poste ou de station en orbite.',
+      );
+      return;
+    }
+    edit(() => (S.items = [mk(pi), ...all.filter(i => i !== pi).map(mk)]));
+    $('found').innerHTML = '';
+    $('avis').textContent =
+      trn(all.length, '{n} structure ajoutée.', '{n} structures ajoutées.') + ' ' + $('avis').textContent;
+    show('vue');
+  };
 }
 function load(txt) {
   try {
@@ -123,7 +130,7 @@ function load(txt) {
       $('ioMsg').textContent = '';
     } else if (j.app === 'colonisation') {
       recevoir(j);
-      showFound([]);
+      $('ioMsg').textContent = '';
       show('liste');
     } else if (Array.isArray(j.sites)) {
       const r = importRavenFull(j);
@@ -146,7 +153,7 @@ function load(txt) {
         had = old && keepPlan(old, r.state);
       if (had && old.name !== r.state.name) {
         r.state.label = old.label || old.name;
-        if (S === old || S.name === old.name) S = null;
+        if (S === old || S?.name === old.name) S = null;
         oublier(old.name);
       }
       open(r.state, () =>

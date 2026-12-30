@@ -12,7 +12,7 @@ function drawList() {
         z = totals(s.items, true),
         q = systemEco(s.items, economies(s, s.items)),
         n = esc(s.name),
-        ici = s.name === S.name;
+        ici = s.name === S?.name;
       return /* HTML */ `
         <div class="sy${ici ? ' ici' : ''}" data-n="${n}">
           ${
@@ -72,6 +72,39 @@ function drawList() {
     })
     .join('');
 }
+// Accueil : reprendre un de ses systèmes
+function drawRecents() {
+  const l = parDate();
+  $('recents').innerHTML = l.length
+    ? /* HTML */ `
+        <h2>${tr('Reprendre un système')}</h2>
+        <div class="recents">
+          ${l
+            .slice(0, 6)
+            .map(
+              s => /* HTML */ `
+                <button data-n="${esc(s.name)}">
+                  <strong>${esc(titre(s))}</strong>
+                  <small>
+                    ${tr('modifié le {date}', {
+                      date: new Date(s.at).toLocaleDateString(LANGUE, { dateStyle: 'medium' }),
+                    })}
+                  </small>
+                </button>
+              `,
+            )
+            .join('')}
+        </div>
+        ${l.length > 6 ? `<p><button data-tous>${tr('Voir tous mes systèmes')}</button></p>` : ''}
+      `
+    : '';
+}
+$('recents').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.n) ouvrir(b.dataset.n);
+  show(b.dataset.n ? 'vue' : 'liste');
+};
 const dit = t => ($('lMsg').textContent = t);
 const enregistrer = async (nom, txt) => {
   const a = document.createElement('a');
@@ -177,7 +210,7 @@ $('lAsk').onclick = e => {
       s.v = LIB[s.name].v;
       s.envoye = LIB[s.name].envoye;
       LIB[s.name] = s;
-      if (S.name === s.name) {
+      if (S?.name === s.name) {
         S = s;
         hist = [];
         drop();
@@ -252,10 +285,10 @@ $('lst').onclick = e => {
     SUP = null;
     oublier(n);
     if (S.name === n) {
-      const k = Object.keys(LIB)[0];
-      S = clean(k ? LIB[k] : DEMO2());
+      S = parDate()[0] || null; // plus aucun système : retour à l'accueil
       hist = [];
       drop();
+      if (!S) show('charger');
     }
     save();
     draw();

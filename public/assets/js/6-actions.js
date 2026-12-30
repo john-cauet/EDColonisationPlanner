@@ -76,15 +76,34 @@ $('pir').onchange = e => setOpt(() => (S.noPirate = !e.target.checked));
 ['high', 'nomil', 'solo', 'quota'].forEach(
   k => ($(k).onchange = e => setOpt(() => (S[k] = e.target.checked))),
 );
-$('back').onclick = () => show('vue');
-function show(t) {
+// Change de page. L'accueil est la section « charger », les autres ont besoin d'un système ouvert.
+const PAGES = ['vue', 'plan', 'opti', 'stations', 'corps', 'liste'];
+function show(t, historique = true) {
+  if (t !== 'charger' && !S) {
+    S = parDate()[0] || null;
+    if (!S) t = 'charger';
+    draw();
+  }
+  const change = t !== tab;
   tab = t;
+  document.body.classList.toggle('ouvert', t !== 'charger');
   document.querySelectorAll('main>section').forEach(s => (s.hidden = s.id !== t));
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  if (!change) return;
+  // l'adresse suit la page (#plan…) : le bouton Retour et l'actualisation du navigateur marchent
+  if (historique && (t === 'charger' || PAGES.includes(t)))
+    history.pushState(null, '', location.pathname + location.search + (t === 'charger' ? '' : '#' + t));
+  if (t === 'charger') scrollTo(0, 0);
 }
+const pageDemandee = () => (PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'charger');
+window.onpopstate = () => show(pageDemandee(), false);
+// Changer de langue recharge le site : on garde la page ouverte
+document.querySelectorAll('.langues a').forEach(a => (a.onclick = () => (a.hash = location.hash)));
 $('tabs').onclick = e => {
   const b = e.target.closest('[data-tab]');
-  if (b) show(b.dataset.tab);
+  if (!b) return;
+  $('avis').textContent = '';
+  show(b.dataset.tab);
 };
 const nommer = (n, v) => {
   const s = n === S.name ? S : LIB[n];
@@ -107,7 +126,7 @@ const ouvrir = n => {
   result = null;
   $('res').innerHTML = '';
   $('found').innerHTML = '';
-  $('ioMsg').textContent = $('lMsg').textContent = '';
+  $('ioMsg').textContent = $('avis').textContent = $('lMsg').textContent = '';
   SEL = null;
   save();
   draw();

@@ -1,7 +1,8 @@
 <?php
 // Le HTML de l'outil. Les zones vides (id=…) sont remplies par le JavaScript.
+// Accueil : la section « charger ». Les éléments .haut n'apparaissent que si un système est ouvert (body.ouvert).
 ?>
-<header class="w">
+<header class="w haut">
   <div class="row">
     <h1><?= e(tr('Planificateur de colonisation')) ?></h1>
     <div class="row">
@@ -13,7 +14,7 @@
   <input id="name" aria-label="<?= e(tr('Nom personnalisé du système')) ?>" maxlength="80" />
   <small id="vrai" class="nom-reel"></small>
 </header>
-<div class="pts">
+<div class="pts haut">
   <div>
     <span class="t"><?= e(tr('Points T2')) ?></span>
     <div>
@@ -41,14 +42,14 @@
     </div>
   </div>
 </div>
-<div id="verdict">
+<div id="verdict" class="haut">
   <div class="w">
     <strong id="v1" role="status"></strong>
     <span id="v2"></span>
   </div>
 </div>
-<div id="sysE" hidden></div>
-<nav>
+<div id="sysE" class="haut" hidden></div>
+<nav class="haut">
   <div class="w" role="tablist" id="tabs">
     <button role="tab" data-tab="vue"><?= e(tr('Système')) ?></button>
     <button role="tab" data-tab="plan"><?= e(tr('Plan')) ?></button>
@@ -59,7 +60,51 @@
   </div>
 </nav>
 <main class="w">
-  <section id="vue">
+  <section id="charger">
+    <h1><?= e(tr('Planificateur de colonisation')) ?></h1>
+    <p><?= e(tr('Cherche un système d’Elite Dangerous pour préparer sa colonisation : points T2 et T3, bonus des planètes et économies des stations.')) ?></p>
+    <form id="rech" class="rech" role="search">
+      <input
+        id="dq"
+        type="search"
+        aria-label="<?= e(tr('Nom du système')) ?>"
+        placeholder="<?= e(tr('Nom du système')) ?>"
+        autocomplete="off"
+        spellcheck="false"
+        required
+        autofocus
+      />
+      <button class="go"><?= e(tr('Chercher')) ?></button>
+    </form>
+    <p id="ioMsg" role="status"></p>
+    <div id="hits"></div>
+    <div id="lCompte"></div>
+    <div id="recents"></div>
+    <details>
+      <summary class="deplier"><?= e(tr('Importer un plan ou un fichier')) ?></summary>
+      <div class="pile">
+        <label>
+          <?= e(tr('Coller ici')) ?>
+          <textarea
+            id="paste"
+            placeholder="<?= e(tr('Résultat Spansh, export Raven Colonial, ou plan copié depuis cet outil')) ?>"
+          ></textarea>
+        </label>
+        <label>
+          <?= e(tr('Ou choisir un fichier')) ?>
+          <input type="file" id="file" accept=".json,.txt,application/json" />
+        </label>
+      </div>
+    </details>
+    <?php if (lienDon() !== ''): ?>
+      <p class="mut">
+        <?= e(tr('Cet outil est gratuit. Tu peux aider à payer l’hébergement et le développement.')) ?>
+        <a href="<?= e(lienDon()) ?>" target="_blank" rel="noopener"><?= e(tr('Faire un don')) ?></a>
+      </p>
+    <?php endif ?>
+  </section>
+  <section id="vue" hidden>
+    <p id="avis" role="status"></p>
     <div class="row entre">
       <h2><?= e(tr('Vue du système')) ?></h2>
       <label class="chk">
@@ -235,9 +280,9 @@
   <section id="liste" hidden>
     <h2><?= e(tr('Mes systèmes')) ?></h2>
     <p id="lOu"></p>
-    <div id="lCompte"></div>
     <div class="row">
       <button class="go" id="lNew"><?= e(tr('Ajouter un système')) ?></button>
+      <button id="copy"><?= e(tr('Copier mon plan')) ?></button>
       <button id="lAll"><?= e(tr('Tout exporter')) ?></button>
       <button id="lImp"><?= e(tr('Importer un fichier')) ?></button>
       <input type="file" id="lFile" accept=".json,.txt,application/json" multiple hidden />
@@ -246,40 +291,9 @@
     <div id="lAsk"></div>
     <div id="lst"></div>
   </section>
-  <section id="charger" hidden>
-    <h2><?= e(tr('Charger un système')) ?></h2>
-    <p><button id="back"><?= e(tr('Retour au système')) ?></button></p>
-    <div class="step" id="direct">
-      <h3><?= e(tr('Recherche directe')) ?></h3>
-      <p><?= e(tr('Écris le nom et appuie sur Entrée. Avec le nom exact, le système se charge tout seul.')) ?></p>
-      <div class="row">
-        <label class="large-260">
-          <?= e(tr('Nom du système')) ?>
-          <input id="dq" placeholder="Swoilz AW-C d52" />
-        </label>
-        <button class="go" id="dgo"><?= e(tr('Chercher')) ?></button>
-      </div>
-    </div>
-    <div id="hits"></div>
-    <details id="autre">
-      <summary id="autreT" class="deplier"><?= e(tr('Importer un plan ou un fichier')) ?></summary>
-      <label>
-        <?= e(tr('Coller ici')) ?>
-        <textarea
-          id="paste"
-          placeholder="<?= e(tr('Résultat Spansh, export Raven Colonial, ou plan copié depuis cet outil')) ?>"
-        ></textarea>
-      </label>
-      <div class="row">
-        <label>
-          <?= e(tr('Ou choisir un fichier')) ?>
-          <input type="file" id="file" accept=".json,.txt,application/json" />
-        </label>
-      </div>
-    </details>
-    <div class="row"><button id="copy"><?= e(tr('Copier mon plan')) ?></button></div>
-    <p id="ioMsg" role="status"></p>
+  <section id="trouve" hidden>
     <div id="found"></div>
+    <p id="fMsg" role="status"></p>
   </section>
 </main>
 <noscript>

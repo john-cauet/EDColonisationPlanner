@@ -1,7 +1,7 @@
 // 3. ÉTAT : le système ouvert (S), les systèmes enregistrés (LIB), la sauvegarde et les petites fonctions partagées.
 //
 // Les variables que tous les autres fichiers utilisent :
-//   S    = le système ouvert (nom, planètes « bodies », structures « items »).
+//   S    = le système ouvert (nom, planètes « bodies », structures « items »), ou null sur l'accueil.
 //   LIB  = tous les systèmes enregistrés, rangés par nom : LIB['Sol'].
 //   hist = les versions précédentes, pour le bouton Annuler.
 //   $(x) = raccourci pour document.getElementById(x).
@@ -10,9 +10,9 @@ const $ = i => document.getElementById(i),
   nf = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d || 0).toLocaleString(LANGUE).replace('-', '−'),
   sg = x => (x > 0 ? '+' : '') + nf(x);
 const GOALS = ['industrial', 'hightech', 'refinery', 'extraction', 'agriculture', 'tourism', 'military'];
-let S,
+let S = null,
   hist = [],
-  tab = 'vue',
+  tab = 'charger',
   result = null;
 // Un visiteur sans compte et chaque compte ont leur propre rangement dans le navigateur.
 const PAGE = document.documentElement.dataset,
@@ -76,9 +76,9 @@ const clean = s => ({
 });
 let LIB = {};
 const save = () => {
-  LIB[S.name] = S;
+  if (S) LIB[S.name] = S;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ cur: S.name, lib: LIB }));
+    localStorage.setItem(KEY, JSON.stringify({ cur: S?.name, lib: LIB }));
   } catch {}
   synchroPlusTard();
 };
@@ -136,6 +136,8 @@ const edit = f => {
   draw();
 };
 const titre = s => s.label || s.name;
+// Les systèmes enregistrés, du dernier modifié au plus ancien
+const parDate = () => Object.values(LIB).sort((a, b) => b.at - a.at);
 const bname = i =>
   S.bodies[i].k === 'ac'
     ? S.bodies[i].n

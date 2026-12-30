@@ -754,32 +754,3 @@ const tidy = a => [
   ...a.slice(1).filter(x => x.st !== 'plan'),
   ...a.slice(1).filter(x => x.st === 'plan'),
 ];
-
-const DEMO = () => {
-  const B = [
-    ['Étoile', 3, 0],
-    ['1', 1, 5],
-    ['2', 2, 0],
-    ['3', 2, 0],
-    ['4', 1, 0],
-    ['4 a', 1, 0],
-    ['5', 1, 0],
-    ['5 a', 2, 4],
-    ['6', 1, 5],
-  ];
-  const L =
-    'plutus3 vulcan0 vulcan0 vulcan0 silenus1 silenus1 silenus1 silenus1 enodia7 nomos2 fauna1 nomos4 dodec1 plutus2 vulcan3 vulcan5 nomos6 nomos7 chronos8 palici7 chronos8 zeus7 palici7 palici7 vulcan8 chronos8 chronos8 chronos8'.split(
-      ' ',
-    );
-  return {
-    name: 'Col 285 Sector WE-X c2-3',
-    bodies: B.map(([n, o, g]) => ({ n, o, g })),
-    items: L.map((x, i) => ({
-      id: 'd' + i,
-      t: ALIAS[x.slice(0, -1)],
-      b: +x.slice(-1),
-      st: i ? 'plan' : 'done',
-      nm: i ? '' : 'Barbarash Terminal',
-    })),
-  };
-};

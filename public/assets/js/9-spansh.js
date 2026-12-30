@@ -23,7 +23,8 @@ $('hits').onclick = e => {
   const id = e.target.dataset.id;
   if (id) getDump(id);
 };
-$('dgo').onclick = async () => {
+$('rech').onsubmit = async e => {
+  e.preventDefault();
   const q = $('dq').value.trim();
   if (!q) return;
   $('ioMsg').textContent = tr('Recherche…');
@@ -40,17 +41,11 @@ $('dgo').onclick = async () => {
     $('ioMsg').textContent = e.message;
   }
 };
-$('dq').onkeydown = e => {
-  if (e.key === 'Enter') $('dgo').click();
-};
 $('copy').onclick = async () => {
-  const t = JSON.stringify({ app: 'colonisation', plan: S });
   try {
-    await navigator.clipboard.writeText(t);
-    $('ioMsg').textContent = tr('Plan copié.');
+    await navigator.clipboard.writeText(JSON.stringify({ app: 'colonisation', plan: S }));
+    dit(tr('Plan copié.'));
   } catch {
-    $('paste').value = t;
-    $('paste').select();
-    $('ioMsg').textContent = tr('Copie ce texte.');
+    dit(tr('Copie impossible ici. Utilise « Exporter ».'));
   }
 };

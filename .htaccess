@@ -1,0 +1,4 @@
+# Tout passe par le dossier public/ : le reste du projet n'est jamais accessible depuis le web.
+RewriteEngine On
+RewriteRule ^$ public/ [L]
+RewriteRule ^(.*)$ public/$1 [L]

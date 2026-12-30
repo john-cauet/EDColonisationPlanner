@@ -97,6 +97,9 @@ abstract class View
       <a href="<?= e(url('a-propos')) ?>"><?= e(tr('À propos et licence')) ?></a>
       <a href="<?= e(url('confidentialite')) ?>"><?= e(tr('Confidentialité')) ?></a>
       <a href="<?= e(url('mentions-legales')) ?>"><?= e(tr('Mentions légales')) ?></a>
+      <?php if (lienDon() !== ''): ?>
+        <a href="<?= e(lienDon()) ?>" target="_blank" rel="noopener"><?= e(tr('Faire un don')) ?></a>
+      <?php endif ?>
     </p>
   </footer>
 

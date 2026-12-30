@@ -27,6 +27,11 @@ Avec `ENV = 'dev'`, les mails ne partent pas : ils sont écrits dans `storage/ma
 
 Ne mets jamais `env.php` sur GitHub (il est déjà dans `.gitignore`).
 
+## Le bouton de don
+
+Mets l'adresse de ta page de dons dans `env.php` : `const DON_URL = 'https://ko-fi.com/tonpseudo';`
+Le lien apparaît sur l'accueil et en bas de chaque page. Vide ou absent : aucun lien.
+
 ## Le chemin d'une page
 
     navigateur → .htaccess → public/index.php (switch) → Controller → Model (base) → View → HTML
