@@ -471,7 +471,7 @@ function drawSv(E) {
       .filter(id => !sys.includes(id))
       .forEach(id => {
         const r = best(id, mb);
-        if (r) opts.push({ ...r, w: tr('par lien fort') + ', ' + bname(r.b) });
+        if (r) opts.push({ ...r, w: tr('par lien fort') + ', ' + esc(bname(r.b)) });
       });
     opts.sort((a, b) => b.fr - a.fr || b.n - a.n);
     return /* HTML */ `
