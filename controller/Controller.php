@@ -17,6 +17,10 @@ abstract class Controller
                 // compte supprimé, ou mot de passe changé sur un autre appareil
                 if ($u && $u['version_session'] === $_SESSION['version_session']) {
                     self::$utilisateur = $u;
+                    // une écriture par jour suffit
+                    if (strtotime($u['derniere_activite']) < time() - 24 * 3600) {
+                        (new ModelUtilisateur())->noterActivite($u['id_utilisateur'], langue());
+                    }
                 } else {
                     $this->fermerSession();
                 }
@@ -34,6 +38,7 @@ abstract class Controller
         ];
         self::$utilisateur = $utilisateur;
         self::$cherche = true;
+        (new ModelUtilisateur())->noterActivite($utilisateur['id_utilisateur'], langue());
     }
 
     protected function fermerSession(): void

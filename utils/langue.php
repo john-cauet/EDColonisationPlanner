@@ -14,9 +14,13 @@ const LANGUES = ['en' => 'English', 'fr' => 'Français', 'de' => 'Deutsch', 'es'
 const LANGUE_DEFAUT = 'en';
 
 // Langue de la page : celle de l'adresse (?langue=fr), sinon celle du cookie, sinon l'anglais.
-function langue(): string
+// langue('fr') la change pour la suite, par exemple le temps d'écrire un email.
+function langue(?string $nouvelle = null): string
 {
     static $langue = null;
+    if ($nouvelle !== null) {
+        $langue = isset(LANGUES[$nouvelle]) ? $nouvelle : LANGUE_DEFAUT;
+    }
     if ($langue === null) {
         $choix = $_GET['langue'] ?? $_COOKIE['langue'] ?? '';
         $langue = is_string($choix) && isset(LANGUES[$choix]) ? $choix : LANGUE_DEFAUT;
@@ -47,12 +51,13 @@ function adressePage(string $chemin, string $code): string
 // Toutes les traductions de la langue : ['Se connecter' => 'Log in', …]. Vide pour le français.
 function traductions(): array
 {
-    static $textes = null;
-    if ($textes === null) {
-        $fichier = RACINE . '/lang/' . langue() . '.json';
-        $textes = is_file($fichier) ? json_decode(file_get_contents($fichier), true) ?? [] : [];
+    static $textes = [];
+    $code = langue();
+    if (!isset($textes[$code])) {
+        $fichier = RACINE . '/lang/' . $code . '.json';
+        $textes[$code] = is_file($fichier) ? json_decode(file_get_contents($fichier), true) ?? [] : [];
     }
-    return $textes;
+    return $textes[$code];
 }
 
 // Traduit un texte. Les mots entre accolades sont remplacés : tr('Bonjour {nom}', ['nom' => 'John'])

@@ -118,7 +118,7 @@ php lang/verifier.php
 
 1. You need PHP 8.1+ with cURL and PDO MySQL, MySQL or MariaDB, HTTPS, and Apache with `mod_rewrite`.
 2. Upload the files and point the domain to `public/`. If you can't, the `.htaccess` files at the root redirect to it.
-3. Import `sql/schema.sql` and create `env.php` on the server, with `ENV = 'prod'` and a new `APP_KEY`.
+3. Import `sql/schema.sql` (to update an older database, run `sql/maj-comptes-inactifs.sql` once instead) and create `env.php` on the server, with `ENV = 'prod'` and a new `APP_KEY`.
 4. Fill in the legal settings, and set `SOURCE_URL` to the code of your version, as the GPL requires.
 5. Check that `/env.php` and `/sql/schema.sql` can't be read, that a system search works and that “Forgot password” sends an email.
 6. Back up the `utilisateur` and `systeme` tables regularly. `essai` and `cache_spansh` can be emptied at any time.

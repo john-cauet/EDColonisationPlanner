@@ -64,4 +64,46 @@ class ModelUtilisateur extends Model
         ])->fetchColumn();
         return $id === false ? null : (int) $id;
     }
+
+    // Le compte vient de servir : le délai de deux ans repart de zéro.
+    public function noterActivite(int $id, string $langue): void
+    {
+        $this->requete(
+            'UPDATE utilisateur SET derniere_activite = NOW(), date_avertissement = NULL, langue = ? WHERE id_utilisateur = ?',
+            [$langue, $id],
+        );
+    }
+
+    // Quelques comptes inactifs depuis 23 mois, pas encore avertis.
+    public function aAvertir(): array
+    {
+        return $this->requete(
+            'SELECT id_utilisateur, email, langue FROM utilisateur
+             WHERE derniere_activite < NOW() - INTERVAL 23 MONTH AND date_avertissement IS NULL
+             LIMIT 5',
+        )->fetchAll();
+    }
+
+    // Renvoie false si une autre visite s'en occupe déjà : l'email ne part qu'une fois.
+    public function marquerAverti(int $id): bool
+    {
+        return $this->requete(
+            'UPDATE utilisateur SET date_avertissement = NOW() WHERE id_utilisateur = ? AND date_avertissement IS NULL',
+            [$id],
+        )->rowCount() === 1;
+    }
+
+    public function annulerAvertissement(int $id): void
+    {
+        $this->requete('UPDATE utilisateur SET date_avertissement = NULL WHERE id_utilisateur = ?', [$id]);
+    }
+
+    // Deux ans sans activité ET averti depuis 30 jours : personne n'est supprimé sans avoir été prévenu.
+    public function supprimerInactifs(): void
+    {
+        $this->requete(
+            'DELETE FROM utilisateur
+             WHERE derniere_activite < NOW() - INTERVAL 2 YEAR AND date_avertissement < NOW() - INTERVAL 30 DAY',
+        );
+    }
 }

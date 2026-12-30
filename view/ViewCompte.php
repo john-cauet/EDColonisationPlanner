@@ -49,6 +49,7 @@ class ViewCompte extends View
         minlength="<?= $minimum ?>"
         required
       >
+      <small><?= e(tr(ControllerAuth::MDP_REGLE)) ?></small>
     </label>
     <label>
       <?= e(tr('Confirme le nouveau mot de passe')) ?>
@@ -64,9 +65,10 @@ class ViewCompte extends View
   <form method="post" action="<?= e(url('compte')) ?>" class="formulaire">
     <?= champCsrf() ?>
     <input type="hidden" name="action" value="supprimer">
+    <?php // « new-password » : le navigateur ne remplit pas le champ tout seul (il ignore souvent « off ») ?>
     <label>
       <?= e(tr('Mot de passe actuel')) ?>
-      <input type="password" name="actuel" autocomplete="current-password" required>
+      <input type="password" name="actuel" autocomplete="new-password" required>
     </label>
     <button class="danger"><?= e(tr('Supprimer définitivement mon compte')) ?></button>
   </form>

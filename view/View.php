@@ -117,23 +117,25 @@ abstract class View
 
 <?= $contenu ?>
 
-  <footer class="w mut pied">
-    <p>
-      <?= e(tr('Outil de fan non commercial. Il n’est ni approuvé par Frontier Developments, ni représentatif de leurs opinions, et aucun de leurs employés n’y a participé. Elite Dangerous est une marque de Frontier Developments plc.')) ?>
-    </p>
-    <p>
-      <?= e(tr('Règles relevées par la communauté :')) ?>
-      <a href="https://ravencolonial.com/">Raven Colonial</a>, Elite Dangerous Colonization Mega Guide (CMDR Mechan).
-      <?= e(tr('Données des systèmes :')) ?> <a href="https://spansh.co.uk/">Spansh</a>.
-    </p>
-    <p>
-      <a href="<?= e(url('a-propos')) ?>"><?= e(tr('À propos et licence')) ?></a>
-      <a href="<?= e(url('confidentialite')) ?>"><?= e(tr('Confidentialité')) ?></a>
-      <a href="<?= e(url('mentions-legales')) ?>"><?= e(tr('Mentions légales')) ?></a>
-      <?php if (lienDon() !== ''): ?>
-        <a href="<?= e(lienDon()) ?>" target="_blank" rel="noopener"><?= e(tr('Faire un don')) ?></a>
-      <?php endif ?>
-    </p>
+  <footer class="mut pied">
+    <div class="w">
+      <p>
+        <?= e(tr('Outil de fan non commercial. Il n’est ni approuvé par Frontier Developments, ni représentatif de leurs opinions, et aucun de leurs employés n’y a participé. Elite Dangerous est une marque de Frontier Developments plc.')) ?>
+      </p>
+      <p>
+        <?= e(tr('Règles relevées par la communauté :')) ?>
+        <a href="https://ravencolonial.com/">Raven Colonial</a>, Elite Dangerous Colonization Mega Guide (CMDR Mechan).
+        <?= e(tr('Données des systèmes :')) ?> <a href="https://spansh.co.uk/">Spansh</a>.
+      </p>
+      <p class="pied-liens">
+        <a href="<?= e(url('a-propos')) ?>"><?= e(tr('À propos et licence')) ?></a>
+        <a href="<?= e(url('confidentialite')) ?>"><?= e(tr('Confidentialité')) ?></a>
+        <a href="<?= e(url('mentions-legales')) ?>"><?= e(tr('Mentions légales')) ?></a>
+        <?php if (lienDon() !== ''): ?>
+          <a href="<?= e(lienDon()) ?>" target="_blank" rel="noopener"><?= e(tr('Faire un don')) ?></a>
+        <?php endif ?>
+      </p>
+    </div>
   </footer>
 
 <?= $this->scripts() ?>

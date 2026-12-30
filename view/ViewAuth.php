@@ -90,6 +90,7 @@ class ViewAuth extends View
           minlength="<?= $minimum ?>"
           required
         >
+        <small><?= e(tr(ControllerAuth::MDP_REGLE)) ?></small>
       </label>
       <label>
         <?= e(tr('Confirme le mot de passe')) ?>

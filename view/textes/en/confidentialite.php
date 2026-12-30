@@ -4,13 +4,19 @@
 </p>
 <h2>With an account</h2>
 <p>
-  We keep your email address, your password in an unreadable form (hashed), the date your account
-  was created and the systems you save. This data is only used to run your account. It is neither
-  sold nor shared.
+  We keep your email address, your password in an unreadable form (hashed), your language, the dates
+  your account was created and last used, and the systems you save. This data is only used to provide
+  the account you asked for. It is neither sold nor passed on, except to the hosting provider that
+  stores it.
 </p>
 <p>
-  It is kept for as long as your account exists. You can delete your account yourself in “My
-  account”: everything is then erased from the database.
+  You can delete your account yourself in “My account”: everything is then erased from the database. An
+  account that has not been used for two years is also deleted, after an email sent at least 30 days
+  before. Copies may remain for a while in the hosting provider’s backups.
+</p>
+<h2>Hosting</h2>
+<p>
+  The site and its database are hosted by: <?= $this->info(HEBERGEUR) ?>
 </p>
 <h2>System search</h2>
 <p>
@@ -20,7 +26,7 @@
 <h2>Security</h2>
 <p>
   To block abuse, we keep a fingerprint of your IP address for about 24 hours, not the address
-  itself. The hosting provider may also keep its own technical logs.
+  itself. This is our legitimate interest: protecting the site and its accounts. The hosting provider may also keep its own technical logs.
 </p>
 <h2>Cookies</h2>
 <p>
@@ -30,6 +36,6 @@
 </p>
 <h2>Your rights</h2>
 <p>
-  You can ask to see, correct or erase your data by writing to <?= $this->info(EDITEUR_EMAIL) ?>. You can also contact the French
+  You can ask to see, correct, erase or receive your data, limit its use or object to it, by writing to <?= $this->info(EDITEUR_EMAIL) ?>. You can also contact the French
   data protection authority, the <a href="https://www.cnil.fr/en">CNIL</a>. Site owner: <?= $this->info(EDITEUR_NOM) ?>
 </p>

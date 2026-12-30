@@ -5,7 +5,11 @@ CREATE TABLE utilisateur (
   email VARCHAR(190) NOT NULL UNIQUE,
   mot_de_passe VARCHAR(255) NOT NULL,            -- haché, jamais en clair
   version_session INT UNSIGNED NOT NULL DEFAULT 1, -- change avec le mot de passe : déconnecte les autres appareils
-  date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  derniere_activite DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, -- un compte inactif depuis deux ans est supprimé
+  date_avertissement DATETIME NULL,              -- quand l'email « ton compte va être supprimé » est parti
+  langue CHAR(2) NOT NULL DEFAULT 'en',          -- langue de cet email
+  KEY par_activite (derniere_activite)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Un utilisateur a plusieurs systèmes. Le plan est gardé en JSON, tel que le JavaScript l'utilise.

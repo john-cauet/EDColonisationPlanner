@@ -7,6 +7,45 @@ class ControllerAccueil extends Controller
     public function outil(): void
     {
         $this->afficher(new ViewOutil());
+        if (random_int(1, 50) === 1) {
+            $this->menageComptes();
+        }
+    }
+
+    // De temps en temps : prévient les comptes inactifs, puis supprime ceux qui n'ont pas réagi.
+    private function menageComptes(): void
+    {
+        try {
+            $modele = new ModelUtilisateur();
+            $modele->supprimerInactifs();
+            $langueVisiteur = langue();
+            foreach ($modele->aAvertir() as $compte) {
+                if (!$modele->marquerAverti($compte['id_utilisateur'])) {
+                    continue;
+                }
+                langue($compte['langue']); // l'email part dans la langue du joueur, pas dans celle du visiteur
+                if (!$this->envoyerAvertissement($compte['email'])) {
+                    $modele->annulerAvertissement($compte['id_utilisateur']); // on réessaiera
+                }
+            }
+            langue($langueVisiteur);
+        } catch (Throwable $ex) {
+            error_log((string) $ex); // le visiteur a déjà sa page, rien à lui montrer
+        }
+    }
+
+    private function envoyerAvertissement(string $email): bool
+    {
+        return envoyerMail(
+            $email,
+            tr('Ton compte {site} va être supprimé', ['site' => SITE_NOM]),
+            implode("\n\n", [
+                tr('Bonjour,'),
+                tr('Tu n’as pas utilisé ton compte depuis presque deux ans. Sans connexion de ta part dans les 30 jours, il sera supprimé avec tes systèmes.'),
+                tr('Pour le garder, connecte-toi ici :') . "\n" . adressePage('connexion', langue()),
+                tr('Si tu n’en as plus besoin, tu n’as rien à faire.'),
+            ]),
+        );
     }
 
     public function information(string $page): void

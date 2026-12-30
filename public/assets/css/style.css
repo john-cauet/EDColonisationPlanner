@@ -66,6 +66,7 @@
 }
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
   font:
@@ -1149,19 +1150,33 @@ main.etroit h2 {
   color: var(--bad);
   border-color: var(--bad);
 }
+/* Pied de page : le trait prend toute la largeur, le contenu s'aligne sur le reste du site */
 .pied {
-  padding-top: 18px;
-  padding-bottom: 32px;
+  padding: 22px 0 32px;
   border-top: 1px solid var(--line);
+  /* collé en bas de l'écran quand la page est courte (voir min-height de body) */
+  position: sticky;
+  top: 100vh;
+}
+.pied .w {
   display: grid;
-  gap: 8px;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 48px;
 }
 .pied p {
   font-size: 14px;
+  max-width: none;
 }
-/* seulement la ligne des pages légales */
-.pied p:last-child a {
-  margin-right: 14px;
+.pied .pied-liens {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+@media (max-width: 760px) {
+  .pied .w {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Téléphone : le nom du site et les langues sur la première ligne */

@@ -7,12 +7,26 @@ class ControllerAuth extends Controller
     public const MDP_MINIMUM = 10;
     public const MDP_MAXIMUM = 72; // au-delà, bcrypt ignore la fin (en octets)
 
+    public const MDP_REGLE = 'Mélange au moins 3 types parmi : minuscules, majuscules, chiffres, symboles. Ou écris une phrase d’au moins 16 caractères.';
+
+    // Exemple de la CNIL quand les essais sont limités : 3 types de caractères. Une longue phrase convient aussi.
+    private static function motDePasseSolide(string $mdp): bool
+    {
+        $types = 0;
+        foreach (['/\p{Ll}/u', '/\p{Lu}/u', '/\d/', '/[^\p{L}\d]/u'] as $type) {
+            $types += preg_match($type, $mdp);
+        }
+        $differents = count(array_unique(mb_str_split($mdp))); // refuse « Aa1Aa1Aa1Aa1 »
+        return $differents >= 5 && ($types >= 3 || mb_strlen($mdp) >= 16);
+    }
+
     // Renvoie un message d'erreur, ou '' si le mot de passe convient.
     public static function erreurMotDePasse(string $mdp, string $confirmation): string
     {
         return match (true) {
             mb_strlen($mdp) < self::MDP_MINIMUM => tr('Le mot de passe doit faire au moins {n} caractères.', ['n' => self::MDP_MINIMUM]),
             strlen($mdp) > self::MDP_MAXIMUM => tr('Le mot de passe est trop long.'),
+            !self::motDePasseSolide($mdp) => tr('Ce mot de passe est trop simple.') . ' ' . tr(self::MDP_REGLE),
             $mdp !== $confirmation => tr('Les deux mots de passe sont différents.'),
             default => '',
         };
