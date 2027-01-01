@@ -3,14 +3,14 @@ const dump = id => 'https://spansh.co.uk/api/dump/' + id;
 let direct = true;
 const open = (s, msg) => {
   if (S) save();
-  const deja = LIB[s.name] || {};
-  S = clean({ noPirate: S && S.noPirate, ...s, at: Date.now(), v: deja.v, envoye: deja.envoye });
+  const existing = LIB[s.name] || {};
+  S = clean({ noPirate: S && S.noPirate, ...s, at: Date.now(), v: existing.v, sentAt: existing.sentAt });
   hist = [];
   result = null;
   $('res').innerHTML = '';
   save();
   draw();
-  $('avis').textContent = msg();
+  $('notice').textContent = msg();
   $('ioMsg').textContent = $('hits').innerHTML = $('dq').value = '';
 };
 function hits(l) {
@@ -21,7 +21,7 @@ function hits(l) {
           .slice(0, 12)
           .map(
             x => /* HTML */ `
-              <p class="marge-8">
+              <p class="margin-8">
                 ${direct ? `<button data-id="${x.id64}">${esc(x.name)}</button>` : `<a class="btn" target="_blank" rel="noopener" href="${dump(x.id64)}">${esc(x.name)}</a>`}
               </p>
             `,
@@ -57,12 +57,12 @@ let F = [];
 function showFound(l) {
   F = l;
   $('fMsg').textContent = '';
-  show(l.length ? 'trouve' : 'vue');
+  show(l.length ? 'review' : 'system');
   $('found').innerHTML = l.length
     ? /* HTML */ `
-        <h1>${esc(titre(S))}</h1>
-        <h2 class="haut-16">${tr('Structures connues de Spansh')}</h2>
-        <p class="marge-8">
+        <h1>${esc(titleOf(S))}</h1>
+        <h2 class="top-16">${tr('Structures connues de Spansh')}</h2>
+        <p class="margin-8">
           ${tr('Spansh ne donne pas le type exact. Vérifie chaque ligne, et coche le port principal.')}
         </p>
         ${l
@@ -73,27 +73,27 @@ function showFound(l) {
                   <strong>${esc(s.nm)}</strong>
                   <span class="eco">${esc(bname(s.b))}, ${esc(s.info)}</span>
                 </span>
-                <select id="fs${i}" aria-label="${tr('Type de {nom}', { nom: esc(s.nm) })}">
+                <select id="fs${i}" aria-label="${tr('Type de {name}', { name: esc(s.nm) })}">
                   <option value="">${tr('Ignorer')}</option>
                   ${optT(s.t, t => fits(t, S.bodies[s.b]))}
                 </select>
                 <label class="chk" id="fl${i}">
                   <input type="radio" name="prim" id="fp${i}" value="${i}" />
-                  <span class="petit">${tr('Principal')}</span>
+                  <span class="small">${tr('Principal')}</span>
                 </label>
               </div>
             `,
           )
           .join('')}
-        <div class="row haut-12">
+        <div class="row top-12">
           <button class="go" id="fAdd">${tr('Ajouter comme construites')}</button>
-          <button id="fNon">${tr('Passer cette étape')}</button>
+          <button id="fSkip">${tr('Passer cette étape')}</button>
         </div>
       `
     : '';
   if (!l.length) return;
   // « Principal » n'apparaît que pour les ports en orbite ; s'il n'y en a qu'un, il est déjà coché
-  const majPrincipal = () => {
+  const updatePrimary = () => {
     const ports = l
       .map((_, i) => i)
       .filter(i => {
@@ -106,9 +106,9 @@ function showFound(l) {
     });
     if (ports.length === 1) $('fp' + ports[0]).checked = true;
   };
-  majPrincipal();
-  l.forEach((_, i) => ($('fs' + i).onchange = majPrincipal));
-  $('fNon').onclick = () => show('vue');
+  updatePrimary();
+  l.forEach((_, i) => ($('fs' + i).onchange = updatePrimary));
+  $('fSkip').onclick = () => show('system');
   $('fAdd').onclick = () => {
     const p = document.querySelector('[name=prim]:checked'),
       pi = p ? +p.value : -1,
@@ -122,9 +122,9 @@ function showFound(l) {
     }
     edit(() => (S.items = [mk(pi), ...all.filter(i => i !== pi).map(mk)]));
     $('found').innerHTML = '';
-    $('avis').textContent =
-      trn(all.length, '{n} structure ajoutée.', '{n} structures ajoutées.') + ' ' + $('avis').textContent;
-    show('vue');
+    $('notice').textContent =
+      trn(all.length, '{n} structure ajoutée.', '{n} structures ajoutées.') + ' ' + $('notice').textContent;
+    show('system');
   };
 }
 function load(txt) {
@@ -134,7 +134,7 @@ function load(txt) {
     if (id) {
       const n = id[1] || id[2];
       if (direct) getDump(n);
-      else hits([{ id64: n, name: tr('Système {nom}', { nom: n }) }]);
+      else hits([{ id64: n, name: tr('Système {name}', { name: n }) }]);
       $('ioMsg').textContent = '';
       return;
     }
@@ -146,20 +146,20 @@ function load(txt) {
       hits(j.min_max.filter(x => /^\d+$/.test(x.id64)));
       $('ioMsg').textContent = '';
     } else if (j.app === 'colonisation') {
-      recevoir(j);
+      receiveExport(j);
       $('ioMsg').textContent = '';
-      show('liste');
+      show('systems');
     } else if (Array.isArray(j.sites)) {
       const r = importRavenFull(j);
       if (LIB[r.state.name]) r.state.label = LIB[r.state.name].label;
       open(
         r.state,
         () =>
-          tr('{nom} : {corps} corps et {n} structures importés.', {
-            nom: S.name,
-            corps: S.bodies.length,
+          tr('{name} : {body} corps et {n} structures importés.', {
+            name: S.name,
+            body: S.bodies.length,
             n: S.items.length,
-          }) + (r.skipped.length ? ' ' + tr('Ignorées : {liste}', { liste: r.skipped.join(', ') }) : ''),
+          }) + (r.skipped.length ? ' ' + tr('Ignorées : {list}', { list: r.skipped.join(', ') }) : ''),
       );
       showFound([]);
     } else {
@@ -171,16 +171,16 @@ function load(txt) {
       if (had && old.name !== r.state.name) {
         r.state.label = old.label || old.name;
         if (S === old || S?.name === old.name) S = null;
-        oublier(old.name);
+        forget(old.name);
       }
       open(r.state, () =>
         [
-          tr('{nom} chargé : {n} corps.', { nom: S.name, n: S.bodies.length }),
+          tr('{name} chargé : {n} corps.', { name: S.name, n: S.bodies.length }),
           had && tr('Ton plan et tes emplacements ont été gardés.'),
           !r.reserveKnown && tr('Réserves inconnues, considérées comme vierges.'),
           r.unk.length &&
-            tr('Signaux biologiques et géologiques non relevés : {liste}.', {
-              liste: r.unk.length > 8 ? tr('{n} corps', { n: r.unk.length }) : r.unk.join(', '),
+            tr('Signaux biologiques et géologiques non relevés : {list}.', {
+              list: r.unk.length > 8 ? tr('{n} corps', { n: r.unk.length }) : r.unk.join(', '),
             }),
           tr('Vérifie les emplacements orbitaux dans l’onglet Planètes.'),
         ]

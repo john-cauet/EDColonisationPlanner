@@ -13,16 +13,16 @@ const DB_PASSWORD = '';
 // Longue phrase au hasard. Génère-la avec : php -r "echo bin2hex(random_bytes(32));"
 const APP_KEY = 'A_REMPLACER';
 
-const SITE_NOM = 'Colonisation';
+const SITE_NAME = 'Colonisation';
 const MAIL_FROM = 'ne-pas-repondre@exemple.fr'; // adresse qui existe chez ton hébergeur
 
 // Pages légales : à compléter avant de rendre le site public.
-const EDITEUR_NOM = '';
-const EDITEUR_EMAIL = '';
-const HEBERGEUR = '';                    // nom, adresse et téléphone de l'hébergeur
+const PUBLISHER_NAME = '';
+const PUBLISHER_EMAIL = '';
+const HOSTING_PROVIDER = '';                    // nom, adresse et téléphone de l'hébergeur
 const SOURCE_URL = '';                   // adresse du code sur GitHub (demandé par la licence GPL)
 
 // Page de dons (Ko-fi, Liberapay, Tipeee…). Laisse vide pour cacher le bouton.
-const DON_URL = '';
+const DONATION_URL = '';
 
 const SPANSH_API = 'https://spansh.co.uk/api';

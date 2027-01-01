@@ -134,7 +134,7 @@ function linkBoosts(S, b, e) {
   }
   if (e === 'industrial' || e === 'refinery') res();
   if (e === 'hightech' || e === 'tourism') {
-    if (nice) L.push([minus(BODY[b.k]), 0.4]);
+    if (nice) L.push([lower(BODY[b.k]), 0.4]);
     if (b.bio) L.push([tr('biologie'), 0.4]);
     if (b.geo) L.push([tr('géologie'), 0.4]);
   }
@@ -864,30 +864,30 @@ const highSec = S => {
   return n < 20 ? 10 : n <= 60 ? 15 : 20;
 };
 // Dépense les points qui restent : remplace une structure prévue par un grand port, tant que le plan s'améliore.
-// note(plan) donne la valeur d'un plan, valide(plan) dit s'il respecte les réglages.
-async function agrandir(S, items, movable, note, valide) {
-  const grands = TYPES.filter(t => t.port);
+// note(plan) donne la valeur d'un plan, isValid(plan) dit s'il respecte les réglages.
+async function upgradePorts(S, items, movable, note, isValid) {
+  const bigPorts = TYPES.filter(t => t.port);
   let best = items,
     v = note(items);
-  for (let tour = 0; tour < 12; tour++) {
-    let mieux = null;
+  for (let round = 0; round < 12; round++) {
+    let better = null;
     for (let i = 1; i < best.length; i++) {
       const t = BY[best[i].t];
       if (!movable(best[i]) || t.port) continue;
       if (i % 8 === 0) await new Promise(r => setTimeout(r)); // laisse la page respirer
-      for (const p of grands) {
+      for (const p of bigPorts) {
         if (p.orb !== t.orb || !fits(p, S.bodies[best[i].b])) continue;
-        const essai = autoOrder(best.map((x, k) => (k === i ? { ...x, t: p.id } : x)));
-        if (simulate(essai).rows.some(r => r.err.length && r.it.st === 'plan') || !valide(essai)) continue;
-        const n = note(essai);
+        const trial = autoOrder(best.map((x, k) => (k === i ? { ...x, t: p.id } : x)));
+        if (simulate(trial).rows.some(r => r.err.length && r.it.st === 'plan') || !isValid(trial)) continue;
+        const n = note(trial);
         if (n > v + 1e-6) {
           v = n;
-          mieux = essai;
+          better = trial;
         }
       }
     }
-    if (!mieux) break;
-    best = mieux;
+    if (!better) break;
+    best = better;
   }
   return best;
 }
@@ -962,12 +962,12 @@ async function solve(S, base, o, tick = () => {}) {
       }
     }
     two.sort((p, q) => q.z - p.z);
-    const plusGrand = l =>
-      agrandir(S, l, movable, mark, q => min.sec === undefined || totals(q, o.adj).sec >= min.sec - 1e-6);
-    const affine = await refine(S, await plusGrand(two[0].l), { ...o, min, movable, warm: true }, p =>
+    const upgraded = l =>
+      upgradePorts(S, l, movable, mark, q => min.sec === undefined || totals(q, o.adj).sec >= min.sec - 1e-6);
+    const refined = await refine(S, await upgraded(two[0].l), { ...o, min, movable, warm: true }, p =>
       tick(Math.round(75 + p * 0.24)),
     );
-    return plusGrand(affine);
+    return upgraded(refined);
   }
   return null;
 }

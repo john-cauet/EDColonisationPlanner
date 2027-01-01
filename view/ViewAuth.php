@@ -4,50 +4,50 @@ declare(strict_types=1);
 // Les quatre formulaires liés à la connexion.
 class ViewAuth extends View
 {
-    private const TITRES = [
-        'connexion' => 'Se connecter',
-        'inscription' => 'Créer un compte',
-        'oublie' => 'Mot de passe oublié',
-        'reinitialiser' => 'Nouveau mot de passe',
+    private const TITLES = [
+        'login' => 'Se connecter',
+        'register' => 'Créer un compte',
+        'forgot' => 'Mot de passe oublié',
+        'reset-password' => 'Nouveau mot de passe',
     ];
 
     public function __construct(
-        private string $formulaire,
-        private string $erreur = '',
+        private string $form,
+        private string $error = '',
         private string $email = '',
         private string $message = '',
-        private string $jeton = ''
+        private string $token = ''
     ) {
     }
 
-    protected function titre(): string
+    protected function title(): string
     {
-        return tr(self::TITRES[$this->formulaire]) . ' – ' . SITE_NOM;
+        return tr(self::TITLES[$this->form]) . ' – ' . SITE_NAME;
     }
 
     // Texte du bouton d'envoi
-    private function bouton(): string
+    private function buttonLabel(): string
     {
-        return match ($this->formulaire) {
-            'oublie' => tr('Recevoir un lien'),
-            'reinitialiser' => tr('Changer le mot de passe'),
-            default => tr(self::TITRES[$this->formulaire]),
+        return match ($this->form) {
+            'forgot' => tr('Recevoir un lien'),
+            'reset-password' => tr('Changer le mot de passe'),
+            default => tr(self::TITLES[$this->form]),
         };
     }
 
-    protected function contenu(): string
+    protected function content(): string
     {
-        $avecEmail = $this->formulaire !== 'reinitialiser';
-        $avecMdp = $this->formulaire !== 'oublie';
-        $nouveauMdp = in_array($this->formulaire, ['inscription', 'reinitialiser'], true);
-        $action = $this->formulaire === 'oublie' ? 'mot-de-passe-oublie' : $this->formulaire;
-        $minimum = ControllerAuth::MDP_MINIMUM;
+        $withEmail = $this->form !== 'reset-password';
+        $withPassword = $this->form !== 'forgot';
+        $newPassword = in_array($this->form, ['register', 'reset-password'], true);
+        $action = $this->form === 'forgot' ? 'forgot-password' : $this->form;
+        $minimum = ControllerAuth::PASSWORD_MIN;
 
         ob_start(); ?>
-<main class="w etroit">
-  <h1><?= e(tr(self::TITRES[$this->formulaire])) ?></h1>
+<main class="w narrow">
+  <h1><?= e(tr(self::TITLES[$this->form])) ?></h1>
 
-  <?php if ($this->formulaire === 'inscription'): ?>
+  <?php if ($this->form === 'register'): ?>
     <p><?= e(tr('Le compte sert seulement à retrouver tes systèmes sur tous tes appareils. L’outil marche aussi sans.')) ?></p>
   <?php endif ?>
 
@@ -55,18 +55,18 @@ class ViewAuth extends View
     <p class="g" role="status"><strong><?= e($this->message) ?></strong></p>
   <?php endif ?>
 
-  <?php if ($this->erreur): ?>
-    <p class="bad" role="alert"><strong><?= e($this->erreur) ?></strong></p>
+  <?php if ($this->error): ?>
+    <p class="bad" role="alert"><strong><?= e($this->error) ?></strong></p>
   <?php endif ?>
 
-  <form method="post" action="<?= e(url($action)) ?>" class="formulaire">
-    <?= champCsrf() ?>
+  <form method="post" action="<?= e(url($action)) ?>" class="form">
+    <?= csrfField() ?>
 
-    <?php if ($this->jeton): ?>
-      <input type="hidden" name="jeton" value="<?= e($this->jeton) ?>">
+    <?php if ($this->token): ?>
+      <input type="hidden" name="token" value="<?= e($this->token) ?>">
     <?php endif ?>
 
-    <?php if ($avecEmail): ?>
+    <?php if ($withEmail): ?>
       <label>
         <?= e(tr('Email')) ?>
         <input
@@ -80,45 +80,45 @@ class ViewAuth extends View
       </label>
     <?php endif ?>
 
-    <?php if ($nouveauMdp): ?>
+    <?php if ($newPassword): ?>
       <label>
         <?= e(tr('Mot de passe ({n} caractères au moins)', ['n' => $minimum])) ?>
         <input
           type="password"
-          name="mot_de_passe"
+          name="password"
           autocomplete="new-password"
           minlength="<?= $minimum ?>"
           required
         >
-        <small><?= e(tr(ControllerAuth::MDP_REGLE)) ?></small>
+        <small><?= e(tr(ControllerAuth::PASSWORD_RULE)) ?></small>
       </label>
       <label>
         <?= e(tr('Confirme le mot de passe')) ?>
         <input type="password" name="confirmation" autocomplete="new-password" required>
       </label>
-    <?php elseif ($avecMdp): ?>
+    <?php elseif ($withPassword): ?>
       <label>
         <?= e(tr('Mot de passe')) ?>
-        <input type="password" name="mot_de_passe" autocomplete="current-password" required>
+        <input type="password" name="password" autocomplete="current-password" required>
       </label>
     <?php endif ?>
 
-    <button class="go"><?= e($this->bouton()) ?></button>
+    <button class="go"><?= e($this->buttonLabel()) ?></button>
   </form>
 
-  <?php if ($this->formulaire === 'connexion'): ?>
-    <p><a href="<?= e(url('mot-de-passe-oublie')) ?>"><?= e(tr('Mot de passe oublié')) ?></a></p>
+  <?php if ($this->form === 'login'): ?>
+    <p><a href="<?= e(url('forgot-password')) ?>"><?= e(tr('Mot de passe oublié')) ?></a></p>
     <p>
       <?= e(tr('Pas encore de compte ?')) ?>
-      <a href="<?= e(url('inscription')) ?>"><?= e(tr('Créer un compte')) ?></a>
+      <a href="<?= e(url('register')) ?>"><?= e(tr('Créer un compte')) ?></a>
     </p>
-  <?php elseif ($this->formulaire === 'inscription'): ?>
+  <?php elseif ($this->form === 'register'): ?>
     <p>
       <?= e(tr('Déjà un compte ?')) ?>
-      <a href="<?= e(url('connexion')) ?>"><?= e(tr('Se connecter')) ?></a>
+      <a href="<?= e(url('login')) ?>"><?= e(tr('Se connecter')) ?></a>
     </p>
     <p class="mut">
-      <a href="<?= e(url('confidentialite')) ?>"><?= e(tr('Ce que nous gardons sur toi')) ?></a>
+      <a href="<?= e(url('privacy')) ?>"><?= e(tr('Ce que nous gardons sur toi')) ?></a>
     </p>
   <?php endif ?>
 </main>

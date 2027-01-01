@@ -4,101 +4,101 @@ declare(strict_types=1);
 // Classe mère des contrôleurs : ce dont ils ont tous besoin.
 abstract class Controller
 {
-    private static ?array $utilisateur = null;
-    private static bool $cherche = false;
+    private static ?array $user = null;
+    private static bool $loaded = false;
 
     // Utilisateur connecté, ou null.
-    protected function utilisateur(): ?array
+    protected function user(): ?array
     {
-        if (!self::$cherche) {
-            self::$cherche = true;
-            if (isset($_SESSION['id_utilisateur'])) {
-                $u = (new ModelUtilisateur())->parId($_SESSION['id_utilisateur']);
+        if (!self::$loaded) {
+            self::$loaded = true;
+            if (isset($_SESSION['id_user'])) {
+                $u = (new ModelUser())->byId($_SESSION['id_user']);
                 // compte supprimé, ou mot de passe changé sur un autre appareil
-                if ($u && $u['version_session'] === $_SESSION['version_session']) {
-                    self::$utilisateur = $u;
+                if ($u && $u['session_version'] === $_SESSION['session_version']) {
+                    self::$user = $u;
                     // une écriture par jour suffit
-                    if (strtotime($u['derniere_activite']) < time() - 24 * 3600) {
-                        (new ModelUtilisateur())->noterActivite($u['id_utilisateur'], langue());
+                    if (strtotime($u['last_activity']) < time() - 24 * 3600) {
+                        (new ModelUser())->recordActivity($u['id_user'], language());
                     }
                 } else {
-                    $this->fermerSession();
+                    $this->closeSession();
                 }
             }
         }
-        return self::$utilisateur;
+        return self::$user;
     }
 
-    protected function ouvrirSession(array $utilisateur): void
+    protected function openSession(array $user): void
     {
         session_regenerate_id(true); // nouvel identifiant : évite le vol par fixation de session
         $_SESSION = [
-            'id_utilisateur' => $utilisateur['id_utilisateur'],
-            'version_session' => $utilisateur['version_session'],
+            'id_user' => $user['id_user'],
+            'session_version' => $user['session_version'],
         ];
-        self::$utilisateur = $utilisateur;
-        self::$cherche = true;
-        (new ModelUtilisateur())->noterActivite($utilisateur['id_utilisateur'], langue());
+        self::$user = $user;
+        self::$loaded = true;
+        (new ModelUser())->recordActivity($user['id_user'], language());
     }
 
-    protected function fermerSession(): void
+    protected function closeSession(): void
     {
         $_SESSION = [];
         session_regenerate_id(true);
-        self::$utilisateur = null;
-        self::$cherche = true;
+        self::$user = null;
+        self::$loaded = true;
     }
 
-    protected function exigerConnexion(): array
+    protected function requireLogin(): array
     {
-        return $this->utilisateur() ?? $this->rediriger('connexion');
+        return $this->user() ?? $this->redirect('login');
     }
 
-    protected function csrfValide(string $jeton): bool
+    protected function csrfIsValid(string $token): bool
     {
-        return isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $jeton);
+        return isset($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], $token);
     }
 
     // À appeler au début de chaque traitement de formulaire.
-    protected function verifierCsrf(): void
+    protected function checkCsrf(): void
     {
-        $jeton = $_POST['csrf'] ?? '';
-        if (!is_string($jeton) || !$this->csrfValide($jeton)) {
+        $token = $_POST['csrf'] ?? '';
+        if (!is_string($token) || !$this->csrfIsValid($token)) {
             flash(tr('La page avait expiré. Recommence.'));
-            $this->rediriger('connexion');
+            $this->redirect('login');
         }
     }
 
     // Lit un champ de formulaire. Un tableau envoyé à la place d'un texte est ignoré.
-    protected function champ(string $nom): string
+    protected function field(string $name): string
     {
-        $valeur = $_POST[$nom] ?? '';
-        return is_string($valeur) ? $valeur : '';
+        $value = $_POST[$name] ?? '';
+        return is_string($value) ? $value : '';
     }
 
     protected function ip(): string
     {
-        return $_SERVER['REMOTE_ADDR'] ?? 'inconnue';
+        return $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     }
 
-    protected function rediriger(string $chemin): never
+    protected function redirect(string $path): never
     {
-        header('Location: ' . url($chemin), true, 303);
+        header('Location: ' . url($path), true, 303);
         exit();
     }
 
-    protected function json(array $donnees, int $code = 200): never
+    protected function json(array $data, int $code = 200): never
     {
         http_response_code($code);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
-        echo json_encode($donnees, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
         exit();
     }
 
-    protected function afficher(View $vue): void
+    protected function render(View $view): void
     {
-        $vue->utilisateur = $this->utilisateur();
-        echo $vue->page();
+        $view->user = $this->user();
+        echo $view->page();
     }
 }

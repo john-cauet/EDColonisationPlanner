@@ -2,56 +2,56 @@
 declare(strict_types=1);
 
 // Pages de texte : à propos, confidentialité, mentions légales, page introuvable.
-// Les longs textes sont dans view/textes/, un dossier par langue.
+// Les longs textes sont dans view/texts/, un dossier par langue.
 class ViewInformation extends View
 {
-    private const TITRES = [
+    private const TITLES = [
         'guide' => 'Mini guide',
-        'a-propos' => 'À propos et licence',
-        'confidentialite' => 'Confidentialité',
-        'mentions-legales' => 'Mentions légales',
-        'introuvable' => 'Page introuvable',
+        'about' => 'À propos et licence',
+        'privacy' => 'Confidentialité',
+        'legal-notice' => 'Mentions légales',
+        'not-found' => 'Page introuvable',
     ];
 
     public function __construct(private string $page)
     {
     }
 
-    protected function titre(): string
+    protected function title(): string
     {
-        return tr(self::TITRES[$this->page]) . ' – ' . SITE_NOM;
+        return tr(self::TITLES[$this->page]) . ' – ' . SITE_NAME;
     }
 
     protected function description(): string
     {
         return $this->page === 'guide'
             ? tr('Guide pour planifier la colonisation d’un système d’Elite Dangerous : étapes, points T2 et T3, liens forts et faibles.')
-            : tr(self::TITRES[$this->page]);
+            : tr(self::TITLES[$this->page]);
     }
 
-    protected function chemin(): ?string
+    protected function path(): ?string
     {
-        return $this->page === 'introuvable' ? null : $this->page;
+        return $this->page === 'not-found' ? null : $this->page;
     }
 
     // Affiche une valeur de env.php, ou un rappel bien visible si elle est vide.
-    private function info(string $valeur): string
+    private function info(string $value): string
     {
-        return $valeur !== '' ? nl2br(e($valeur)) : '<strong class="bad">[' . e(tr('À COMPLÉTER dans env.php')) . ']</strong>';
+        return $value !== '' ? nl2br(e($value)) : '<strong class="bad">[' . e(tr('À COMPLÉTER dans env.php')) . ']</strong>';
     }
 
-    protected function contenu(): string
+    protected function content(): string
     {
         ob_start(); ?>
-<main class="w etroit texte">
-  <h1><?= e(tr(self::TITRES[$this->page])) ?></h1>
-<?php if ($this->page === 'introuvable'): ?>
+<main class="w narrow prose">
+  <h1><?= e(tr(self::TITLES[$this->page])) ?></h1>
+<?php if ($this->page === 'not-found'): ?>
   <p>
     <?= e(tr('Cette page n’existe pas.')) ?>
     <a href="<?= e(url()) ?>"><?= e(tr('Retour à l’outil')) ?></a>
   </p>
 <?php else: ?>
-  <?php require __DIR__ . '/textes/' . langue() . '/' . $this->page . '.php' ?>
+  <?php require __DIR__ . '/texts/' . language() . '/' . $this->page . '.php' ?>
 <?php endif ?>
 </main>
 <?php

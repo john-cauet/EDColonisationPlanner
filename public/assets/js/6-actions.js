@@ -35,12 +35,12 @@ const popNote = (S, l) =>
   [...new Set(l.filter(x => BY[x.t].tier === 3 && BY[x.t].orb && POPB[S.bodies[x.b].k]).map(x => x.b))]
     .map(
       b => /* HTML */ `
-        <p class="marge-6">
+        <p class="margin-6">
           ${tr(
-            'Grande station autour de {corps} ({type}) : environ {n} milliards d’habitants à long terme, d’après des relevés de joueurs.',
+            'Grande station autour de {body} ({type}) : environ {n} milliards d’habitants à long terme, d’après des relevés de joueurs.',
             {
-              corps: esc(bname(b)),
-              type: minus(BODY[S.bodies[b].k]),
+              body: esc(bname(b)),
+              type: lower(BODY[S.bodies[b].k]),
               n: nf(S.bodies[b].k === 'elw' ? 3 : 1.8),
             },
           )}
@@ -76,38 +76,38 @@ $('pir').onchange = e => setOpt(() => (S.noPirate = !e.target.checked));
 ['high', 'nomil', 'solo', 'quota'].forEach(
   k => ($(k).onchange = e => setOpt(() => (S[k] = e.target.checked))),
 );
-// Change de page. L'accueil est la section « charger », les autres ont besoin d'un système ouvert.
-const PAGES = ['vue', 'plan', 'opti', 'stations', 'corps', 'liste'];
-function show(t, historique = true) {
-  if (t !== 'charger' && !S) {
-    S = parDate()[0] || null;
-    if (!S) t = 'charger';
+// Change de page. L'accueil est la section « home », les autres ont besoin d'un système ouvert.
+const PAGES = ['system', 'plan', 'optimizer', 'stations', 'planets', 'systems'];
+function show(t, pushHistory = true) {
+  if (t !== 'home' && !S) {
+    S = byDate()[0] || null;
+    if (!S) t = 'home';
     draw();
   }
   const change = t !== tab;
   tab = t;
-  document.body.classList.toggle('ouvert', PAGES.includes(t));
+  document.body.classList.toggle('has-system', PAGES.includes(t));
   document.querySelectorAll('main>section').forEach(s => (s.hidden = s.id !== t));
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   if (!change) return;
   // l'adresse suit la page (#plan…) : le bouton Retour et l'actualisation du navigateur marchent
-  if (historique && (t === 'charger' || PAGES.includes(t)))
-    history.pushState(null, '', location.pathname + location.search + (t === 'charger' ? '' : '#' + t));
+  if (pushHistory && (t === 'home' || PAGES.includes(t)))
+    history.pushState(null, '', location.pathname + location.search + (t === 'home' ? '' : '#' + t));
   // chaque page s'ouvre par son début, avec les onglets juste au-dessus
-  const debut = document.querySelector('main').offsetTop - document.querySelector('nav').offsetHeight;
-  scrollTo(0, PAGES.includes(t) ? Math.min(scrollY, debut) : 0);
+  const pageTop = document.querySelector('main').offsetTop - document.querySelector('nav').offsetHeight;
+  scrollTo(0, PAGES.includes(t) ? Math.min(scrollY, pageTop) : 0);
 }
-const pageDemandee = () => (PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'charger');
-window.onpopstate = () => show(pageDemandee(), false);
+const requestedPage = () => (PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
+window.onpopstate = () => show(requestedPage(), false);
 // Changer de langue recharge le site : on garde la page ouverte
-document.querySelectorAll('.langues a').forEach(a => (a.onclick = () => (a.hash = location.hash)));
+document.querySelectorAll('.languages a').forEach(a => (a.onclick = () => (a.hash = location.hash)));
 $('tabs').onclick = e => {
   const b = e.target.closest('[data-tab]');
   if (!b) return;
-  $('avis').textContent = '';
+  $('notice').textContent = '';
   show(b.dataset.tab);
 };
-const nommer = (n, v) => {
+const renameSystem = (n, v) => {
   const s = n === S.name ? S : LIB[n];
   if (!s) return;
   v = v.trim().slice(0, 80);
@@ -118,23 +118,23 @@ const nommer = (n, v) => {
   draw();
 };
 $('name').onchange = e => {
-  nommer(S.name, e.target.value);
-  e.target.value = titre(S);
+  renameSystem(S.name, e.target.value);
+  e.target.value = titleOf(S);
 };
-const ouvrir = n => {
+const openSystem = n => {
   save();
   S = clean(LIB[n]);
   hist = [];
   result = null;
   $('res').innerHTML = '';
   $('found').innerHTML = '';
-  $('ioMsg').textContent = $('avis').textContent = $('lMsg').textContent = '';
+  $('ioMsg').textContent = $('notice').textContent = $('lMsg').textContent = '';
   SEL = null;
   save();
   draw();
 };
-$('sys').onchange = e => ouvrir(e.target.value);
-$('goLoad').onclick = () => show('charger');
+$('sys').onchange = e => openSystem(e.target.value);
+$('goLoad').onclick = () => show('home');
 $('rsv').onchange = e => edit(() => (S.reserve = e.target.value));
 $('undo').onclick = () => {
   if (hist.length) {
@@ -151,7 +151,7 @@ $('undo').onclick = () => {
       quota: S.quota,
       label: S.label,
       v: S.v,
-      envoye: S.envoye,
+      sentAt: S.sentAt,
       at: Date.now(),
     };
     save();
@@ -308,14 +308,14 @@ $('run').onclick = async () => {
           S.high
             ? z.sec >= highSec(snap) - 1e-6
               ? /* HTML */ `
-                  <p class="g marge-6">
+                  <p class="g margin-6">
                     <strong>
                       ${tr('Haute sécurité visée : {n} pour {max} demandés (estimation).', { n: nf(z.sec), max: highSec(snap) })}
                     </strong>
                   </p>
                 `
               : /* HTML */ `
-                  <p class="bad marge-6">
+                  <p class="bad margin-6">
                     <strong>
                       ${tr('Haute sécurité non atteinte sans militaire : {n} sur {max}. Autorise le militaire pour y arriver.', { n: nf(z.sec), max: highSec(snap) })}
                     </strong>
@@ -327,20 +327,20 @@ $('run').onclick = async () => {
             ? (n =>
                 n
                   ? /* HTML */ `
-                      <p class="bad marge-6">
+                      <p class="bad margin-6">
                         <strong>
                           ${trn(n, '{n} port de trop : il en reste plusieurs sur une même planète, souvent parce qu’ils sont déjà construits.', '{n} ports de trop : il en reste plusieurs sur une même planète, souvent parce qu’ils sont déjà construits.')}
                         </strong>
                       </p>
                     `
-                  : `<p class="g marge-6"><strong>${tr('Un seul port par planète : respecté.')}</strong></p>`)(
+                  : `<p class="g margin-6"><strong>${tr('Un seul port par planète : respecté.')}</strong></p>`)(
                 crowd(r, true),
               )
             : ''
         }${popNote(snap, r)}${
           S.eco[0]
             ? /* HTML */ `
-                <p class="${miss ? 'bad' : 'g'} marge-6">
+                <p class="${miss ? 'bad' : 'g'} margin-6">
                   <strong>
                     ${
                       miss
@@ -360,16 +360,16 @@ $('run').onclick = async () => {
               `
             : ''
         }
-        <p class="marge-8">
+        <p class="margin-8">
           ${
             Object.entries(c)
               .sort((a, b) => BY[b[0]].tier - BY[a[0]].tier)
-              .map(([t, n]) => `${n} × ${BY[t].nom}`)
+              .map(([t, n]) => `${n} × ${BY[t].name}`)
               .join(', ') || tr('Rien à ajouter')
           }.
         </p>
         <div class="scroll">
-          <table class="table-etroite">
+          <table class="narrow-table">
             <tr>
               <th>${tr('Total du système')}</th>
               <th>${tr('Plan actuel')}</th>
@@ -409,18 +409,18 @@ $('run').onclick = async () => {
         </div>
         ${
           s.end.t2 >= portCost(2, s.end.ports + 1)
-            ? `<p class="mut haut-8">${tr('Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.')}</p>`
+            ? `<p class="mut top-8">${tr('Il reste assez de points pour un port T2 de plus, mais il prendrait la place d’une structure plus utile à ce plan.')}</p>`
             : ''
         }
-        <button class="go haut-14" id="apply">${tr('Remplacer mon plan')}</button>
-        <h3 class="haut-16">${tr('Économies obtenues')}</h3>
-        <p class="marge-6"><strong>${tr('Système (estimation) :')} ${sysTxt(systemEco(r, E))}</strong></p>
+        <button class="go top-14" id="apply">${tr('Remplacer mon plan')}</button>
+        <h3 class="top-16">${tr('Économies obtenues')}</h3>
+        <p class="margin-6"><strong>${tr('Système (estimation) :')} ${sysTxt(systemEco(r, E))}</strong></p>
         ${r
           .map((x, i) =>
             BY[x.t].port
               ? /* HTML */ `
                   <p>
-                    <strong>${BY[x.t].nom}, ${esc(bname(x.b))}</strong>
+                    <strong>${BY[x.t].name}, ${esc(bname(x.b))}</strong>
                     ${ecoBar(E[i].eco)}
                     <span class="eco">
                       ${ecoTxt(E[i].eco, 5)}${dualTxt(E[i].eco)}
@@ -439,11 +439,11 @@ $('run').onclick = async () => {
         edit(() => (S.items = r));
         $('res').innerHTML = '';
         $('prog').textContent = '';
-        show('vue');
+        show('system');
       };
     }
   } catch (e) {
-    $('prog').textContent = tr('Calcul impossible : {erreur}', { erreur: e.message });
+    $('prog').textContent = tr('Calcul impossible : {error}', { error: e.message });
   }
   b.disabled = false;
 };

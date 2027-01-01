@@ -8,21 +8,21 @@ if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . parse_url($_SERVER['REQUEST_U
     return false;
 }
 
-define('RACINE', dirname(__DIR__));
-if (!is_file(RACINE . '/env.php')) {
+define('ROOT', dirname(__DIR__));
+if (!is_file(ROOT . '/env.php')) {
     http_response_code(500);
     exit('Il manque le fichier env.php : copie env.example.php et remplis-le.');
 }
-require RACINE . '/env.php';
-require RACINE . '/utils/functions.php';
-require RACINE . '/utils/langue.php';
+require ROOT . '/env.php';
+require ROOT . '/utils/functions.php';
+require ROOT . '/utils/language.php';
 
 // Charge une classe quand on en a besoin : ControllerAuth → controller/ControllerAuth.php
-spl_autoload_register(function (string $classe): void {
-    foreach (['controller', 'model', 'view'] as $dossier) {
-        $fichier = RACINE . "/$dossier/$classe.php";
-        if (is_file($fichier)) {
-            require $fichier;
+spl_autoload_register(function (string $class): void {
+    foreach (['controller', 'model', 'view'] as $folder) {
+        $file = ROOT . "/$folder/$class.php";
+        if (is_file($file)) {
+            require $file;
             return;
         }
     }
@@ -41,7 +41,7 @@ session_set_cookie_params(['path' => BASE_URL, 'httponly' => true, 'secure' => $
 ini_set('session.use_strict_mode', '1');
 session_name('colonisation');
 session_start();
-retenirLangue();
+rememberLanguage();
 
 // En-têtes de sécurité. Tout est interdit ('none'), puis on autorise seulement nos propres fichiers ('self').
 // Personne ne peut nous mettre dans un cadre.
@@ -56,66 +56,69 @@ if ($https) {
     header('Strict-Transport-Security: max-age=31536000');
 }
 
-// '/colonisation/connexion?x=1' devient 'connexion'
-$chemin = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
-if (str_starts_with($chemin, BASE_URL)) {
-    $chemin = substr($chemin, strlen(BASE_URL));
+// '/colonisation/login?x=1' devient 'login'
+$path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/');
+if (str_starts_with($path, BASE_URL)) {
+    $path = substr($path, strlen(BASE_URL));
 }
-$chemin = trim($chemin, '/');
+$path = trim($path, '/');
 // Les robots envoient parfois HEAD : comme GET, mais sans vouloir le contenu de la page.
-$methode = $_SERVER['REQUEST_METHOD'] === 'HEAD' ? 'GET' : $_SERVER['REQUEST_METHOD'];
+$method = $_SERVER['REQUEST_METHOD'] === 'HEAD' ? 'GET' : $_SERVER['REQUEST_METHOD'];
+if ($method === 'GET') {
+    redirectOldAddress($path);
+}
 
-switch ($methode . ' ' . $chemin) {
+switch ($method . ' ' . $path) {
     case 'GET ':
-        (new ControllerAccueil())->outil();
+        (new ControllerHome())->tool();
         break;
-    case 'GET connexion':
-    case 'POST connexion':
-        (new ControllerAuth())->connexion();
+    case 'GET login':
+    case 'POST login':
+        (new ControllerAuth())->login();
         break;
-    case 'GET inscription':
-    case 'POST inscription':
-        (new ControllerAuth())->inscription();
+    case 'GET register':
+    case 'POST register':
+        (new ControllerAuth())->register();
         break;
-    case 'POST deconnexion':
-        (new ControllerAuth())->deconnexion();
+    case 'POST logout':
+        (new ControllerAuth())->logout();
         break;
-    case 'GET mot-de-passe-oublie':
-    case 'POST mot-de-passe-oublie':
-        (new ControllerAuth())->motDePasseOublie();
+    case 'GET forgot-password':
+    case 'POST forgot-password':
+        (new ControllerAuth())->forgotPassword();
         break;
-    case 'GET reinitialiser':
-    case 'POST reinitialiser':
-        (new ControllerAuth())->reinitialiser();
+    case 'GET reset-password':
+    case 'POST reset-password':
+        (new ControllerAuth())->resetPassword();
         break;
-    case 'GET compte':
-    case 'POST compte':
-        (new ControllerCompte())->compte();
+    case 'GET account':
+    case 'POST account':
+        (new ControllerAccount())->account();
         break;
     case 'GET guide':
-    case 'GET a-propos':
-    case 'GET confidentialite':
-    case 'GET mentions-legales':
-        (new ControllerAccueil())->information($chemin);
+    case 'GET about':
+    case 'GET privacy':
+    case 'GET legal-notice':
+        (new ControllerHome())->information($path);
         break;
     case 'GET robots.txt':
-        (new ControllerAccueil())->robots();
+        (new ControllerHome())->robots();
         break;
     case 'GET sitemap.xml':
-        (new ControllerAccueil())->planDuSite();
+        (new ControllerHome())->sitemap();
         break;
     case 'GET api/spansh':
-        (new ControllerSpansh())->chercher();
+        (new ControllerSpansh())->search();
         break;
-    case 'GET api/systemes':
-        (new ControllerSysteme())->lister();
+    case 'GET api/systems':
+        (new ControllerSystem())->listAll();
         break;
-    case 'POST api/systemes':
-        (new ControllerSysteme())->enregistrer();
+    case 'POST api/systems':
+        (new ControllerSystem())->save();
         break;
-    case 'POST api/systemes/supprimer':
-        (new ControllerSysteme())->supprimer();
+    case 'POST api/systems/delete':
+        (new ControllerSystem())->delete();
         break;
     default:
-        (new ControllerAccueil())->introuvable();
+        (new ControllerHome())->notFound();
 }

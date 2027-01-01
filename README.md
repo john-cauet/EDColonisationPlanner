@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/assets/icone.svg" width="110" alt="">
+  <img src="public/assets/icon.svg" width="110" alt="">
 </p>
 
 <h1 align="center">Kaito's tool</h1>

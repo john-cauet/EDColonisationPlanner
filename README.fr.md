@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="public/assets/icone.svg" width="110" alt="">
+  <img src="public/assets/icon.svg" width="110" alt="">
 </p>
 
 <h1 align="center">Kaito's tool</h1>
 
 <p align="center">
   Un planificateur de colonisation gratuit pour Elite Dangerous.<br>
-  <a href="https://kaitostool.alwaysdata.net/?langue=fr"><strong>Ouvrir l’outil</strong></a> · <a href="https://kaitostool.alwaysdata.net/guide?langue=fr">Mini guide</a> · <a href="README.md">Read in English</a>
+  <a href="https://kaitostool.alwaysdata.net/?lang=fr"><strong>Ouvrir l’outil</strong></a> · <a href="https://kaitostool.alwaysdata.net/guide?lang=fr">Mini guide</a> · <a href="README.md">Read in English</a>
 </p>
 
 ![Le plan d’un système avec ses points T2 et T3 et l’économie de chaque station](docs/images/stations.png)

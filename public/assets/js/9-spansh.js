@@ -1,7 +1,7 @@
 // 9. RECHERCHE : cherche un système par son nom.
 // Recherche Spansh. Le navigateur n'a pas le droit d'appeler spansh.co.uk : c'est notre serveur (ControllerSpansh) qui le fait.
 const api = async q => {
-  const r = await fetch(RACINE + 'api/spansh?' + q);
+  const r = await fetch(BASE_URL + 'api/spansh?' + q);
   let j;
   try {
     j = JSON.parse((await r.text()).replace(/"id64":\s*(\d{16,})/g, '"id64":"$1"'));
@@ -23,7 +23,7 @@ $('hits').onclick = e => {
   const id = e.target.dataset.id;
   if (id) getDump(id);
 };
-$('rech').onsubmit = async e => {
+$('search').onsubmit = async e => {
   e.preventDefault();
   const q = $('dq').value.trim();
   if (!q) return;
@@ -44,8 +44,8 @@ $('rech').onsubmit = async e => {
 $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(JSON.stringify({ app: 'colonisation', plan: S }));
-    dit(tr('Plan copié.'));
+    notify(tr('Plan copié.'));
   } catch {
-    dit(tr('Copie impossible ici. Utilise « Exporter ».'));
+    notify(tr('Copie impossible ici. Utilise « Exporter ».'));
   }
 };

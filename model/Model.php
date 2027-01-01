@@ -4,11 +4,11 @@ declare(strict_types=1);
 // Classe mère des modèles : une seule connexion à la base, partagée par tous.
 abstract class Model
 {
-    private static ?PDO $connexion = null;
+    private static ?PDO $connection = null;
 
-    protected function bdd(): PDO
+    protected function db(): PDO
     {
-        return self::$connexion ??= new PDO(
+        return self::$connection ??= new PDO(
             'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
             DB_USER,
             DB_PASSWORD,
@@ -21,10 +21,10 @@ abstract class Model
     }
 
     // Toutes les requêtes passent par ici : toujours préparées (faille d'injection SQL).
-    protected function requete(string $sql, array $valeurs = []): PDOStatement
+    protected function query(string $sql, array $values = []): PDOStatement
     {
-        $requete = $this->bdd()->prepare($sql);
-        $requete->execute($valeurs);
-        return $requete;
+        $statement = $this->db()->prepare($sql);
+        $statement->execute($values);
+        return $statement;
     }
 }

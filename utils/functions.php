@@ -2,36 +2,61 @@
 declare(strict_types=1);
 
 // Protège un texte avant de l'afficher dans du HTML (faille XSS).
-function e(?string $texte): string
+function e(?string $text): string
 {
-    return htmlspecialchars($texte ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    return htmlspecialchars($text ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
 // Adresse d'une page du site : url('connexion') donne /connexion
-function url(string $chemin = ''): string
+function url(string $path = ''): string
 {
-    return BASE_URL . ltrim($chemin, '/');
+    return BASE_URL . ltrim($path, '/');
+}
+
+// Les adresses du site étaient en français avant janvier 2027 : les anciens liens mènent toujours à la bonne page.
+function redirectOldAddress(string $path): void
+{
+    $newPaths = [
+        'connexion' => 'login',
+        'inscription' => 'register',
+        'mot-de-passe-oublie' => 'forgot-password',
+        'reinitialiser' => 'reset-password',
+        'compte' => 'account',
+        'a-propos' => 'about',
+        'confidentialite' => 'privacy',
+        'mentions-legales' => 'legal-notice',
+    ];
+    if (!isset($newPaths[$path]) && !isset($_GET['langue'])) {
+        return;
+    }
+    $newNames = ['langue' => 'lang', 'jeton' => 'token'];
+    $query = [];
+    foreach ($_GET as $name => $value) {
+        $query[$newNames[$name] ?? $name] = $value;
+    }
+    header('Location: ' . url($newPaths[$path] ?? $path) . ($query ? '?' . http_build_query($query) : ''), true, 301);
+    exit();
 }
 
 // Adresse d'un fichier css ou js. ?v= change quand le fichier change, pour que le navigateur le recharge.
-function asset(string $fichier): string
+function asset(string $file): string
 {
-    $chemin = RACINE . '/public/assets/' . $fichier;
-    return url('assets/' . $fichier) . '?v=' . (is_file($chemin) ? filemtime($chemin) : 0);
+    $path = ROOT . '/public/assets/' . $file;
+    return url('assets/' . $file) . '?v=' . (is_file($path) ? filemtime($path) : 0);
 }
 
 // Jeton anti-CSRF : prouve qu'un formulaire vient bien de notre site.
-function jetonCsrf(): string
+function csrfToken(): string
 {
     return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
 
-function champCsrf(): string
+function csrfField(): string
 {
-    return '<input type="hidden" name="csrf" value="' . e(jetonCsrf()) . '">';
+    return '<input type="hidden" name="csrf" value="' . e(csrfToken()) . '">';
 }
 
-function normaliserEmail(string $email): string
+function normalizeEmail(string $email): string
 {
     return mb_strtolower(trim($email));
 }
@@ -43,26 +68,26 @@ function flash(string $message): void
 }
 
 // Adresse de la page de dons (DON_URL dans env.php), ou '' : le bouton n'apparaît alors nulle part.
-function lienDon(): string
+function donationLink(): string
 {
-    $lien = defined('DON_URL') ? DON_URL : '';
-    return str_starts_with($lien, 'https://') ? $lien : '';
+    $link = defined('DONATION_URL') ? DONATION_URL : '';
+    return str_starts_with($link, 'https://') ? $link : '';
 }
 
-function envoyerMail(string $a, string $sujet, string $texte): bool
+function sendMail(string $to, string $subject, string $text): bool
 {
     if (ENV === 'dev') {
         // sur ton PC : le mail est écrit dans un fichier au lieu d'être envoyé
         return file_put_contents(
-            RACINE . '/storage/mails.log',
-            "À : $a\nSujet : $sujet\n\n$texte\n\n---\n",
+            ROOT . '/storage/mails.log',
+            "À : $to\nSujet : $subject\n\n$text\n\n---\n",
             FILE_APPEND,
         ) !== false;
     }
-    $entetes = [
+    $headers = [
         'From' => MAIL_FROM,
         'Content-Type' => 'text/plain; charset=utf-8',
         'Content-Transfer-Encoding' => '8bit',
     ];
-    return mail($a, mb_encode_mimeheader($sujet, 'UTF-8'), $texte, $entetes);
+    return mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $text, $headers);
 }
