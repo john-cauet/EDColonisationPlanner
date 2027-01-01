@@ -1,6 +1,6 @@
 -- Base de données du site. À importer dans phpMyAdmin ou avec : mysql colonisation < sql/schema.sql
 
-CREATE TABLE user (
+CREATE TABLE `user` (
   id_user INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(190) NOT NULL UNIQUE,
   password VARCHAR(255) NOT NULL,                -- haché, jamais en clair
@@ -22,7 +22,7 @@ CREATE TABLE star_system (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   UNIQUE KEY one_name_per_user (id_user, name),
   CONSTRAINT fk_star_system_user FOREIGN KEY (id_user)
-    REFERENCES user (id_user) ON DELETE CASCADE
+    REFERENCES `user` (id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Liens « mot de passe oublié ». On garde l'empreinte du jeton, pas le jeton.
@@ -31,7 +31,7 @@ CREATE TABLE password_reset (
   token_hash CHAR(64) NOT NULL UNIQUE,
   expires_at DATETIME NOT NULL,
   CONSTRAINT fk_password_reset_user FOREIGN KEY (id_user)
-    REFERENCES user (id_user) ON DELETE CASCADE
+    REFERENCES `user` (id_user) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Compteur d'essais : connexions ratées, inscriptions, recherches Spansh.
